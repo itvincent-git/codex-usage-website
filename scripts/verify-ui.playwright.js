@@ -62,6 +62,12 @@ async (page) => {
   assert(!await nav.locator('details').evaluate(el => el.open), 'Feature menu stayed open');
   const targets = await nav.locator('.feature-nav-popover a').evaluateAll(links => links.map(a => a.hash.slice(1)));
   assert(targets.join() === priority.join(), 'Homepage feature menu order');
+  const quota = page.locator('#quota-consumption');
+  assert((await quota.locator('.quota-entry:visible strong span').allTextContents()).join() === '模型,项目,会话', 'Missing quota dimensions in overview');
+  await quota.getByRole('radio', { name: '模型' }).click();
+  assert(await quota.locator('#quota-model').isVisible(), 'Model breakdown did not open');
+  await page.keyboard.press('ArrowRight');
+  assert(await quota.locator('#quota-project').isVisible(), 'Keyboard quota selection');
   await page.locator('#usage-tracking a').first().click();
   assert(page.url().slice(origin.length) === '/zh/usage-tracking/', 'Usage link did not navigate');
 
@@ -217,6 +223,17 @@ async (page) => {
     assert(await fallback.locator('.stage-head strong').textContent() === '42.6M', 'Missing no-JS token total');
     const features = await fallback.locator('[data-feature]').evaluateAll(els => els.map(el => el.id));
     assert(features.join() === priority.join(), 'Feature order: ' + prefix);
+    const overview = fallback.locator('#quota-overview');
+    assert(await overview.isVisible(), 'Quota overview must be visible by default');
+    const examples = await overview.locator('strong').evaluateAll(rows => rows.map(row => row.lastChild.textContent.trim()));
+    for (const [i, view] of ['model', 'project', 'session'].entries()) {
+      const control = fallback.locator(`input[name="quota-view"][value="${view}"]`);
+      const panel = fallback.locator(`#quota-${view}`);
+      await control.click();
+      assert(await panel.isVisible() && !await overview.isVisible(), `No-JS quota switch: ${prefix}/${view}`);
+      assert(await panel.locator('strong').first().textContent() === examples[i], `Quota example mismatch: ${view}`);
+      assert(await panel.locator('.quota-entry b').count() === 6, `Both quota periods required: ${view}`);
+    }
     assert(await fallback.locator('[data-feature] a, .privacy a').count() === 7, 'Missing feature or privacy link');
     await fallback.locator('#screen-edge summary').click();
     assert(await fallback.locator('#screen-edge details p').isVisible(), 'Screen Edge setup instructions');

@@ -1,0 +1,67 @@
+---
+import { featureVisualCopy } from '../lib/feature-visual-copy';
+import { homeFeatures } from '../lib/home-features';
+import type { Lang } from '../lib/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const sample = featureVisualCopy[lang];
+const labels = homeFeatures[lang].quota;
+
+// Each view is a different breakdown of the same example usage.
+const groups = [
+  { id: 'model', rows: [
+    { name: 'GPT-5.4', fiveHour: 18, weekly: 3.6 },
+    { name: 'GPT-5.4 mini', fiveHour: 6, weekly: 1.2 },
+    { name: 'GPT-5.3-Codex', fiveHour: 2, weekly: 0.4 },
+  ] },
+  { id: 'project', rows: [
+    { name: 'sample-app', fiveHour: 16, weekly: 3.2 },
+    { name: 'design-system', fiveHour: 7, weekly: 1.4 },
+    { name: 'docs-site', fiveHour: 3, weekly: 0.6 },
+  ] },
+  { id: 'session', rows: [
+    { name: sample.tasks[0], fiveHour: 4, weekly: 0.8 },
+    { name: sample.tasks[1], fiveHour: 3, weekly: 0.6 },
+    { name: sample.tasks[2], fiveHour: 1, weekly: 0.2 },
+  ] },
+] as const;
+const views = [
+  { id: 'overview' as const, rows: groups.map(group => group.rows[0]) },
+  ...groups,
+];
+const periods = [sample.shortFiveHour, sample.shortWeekly];
+---
+<div class="consumption sheet">
+  <div class="quota-key">
+    <b>{labels.estimate}</b>
+    {periods.map(period => <span aria-hidden="true">{period}</span>)}
+  </div>
+  {views.map(({ id, rows }) => {
+    const max = Math.max(...rows.flatMap(row => [row.fiveHour, row.weekly]));
+    return (
+      <Fragment>
+        <label>
+          <input type="radio" name="quota-view" value={id} checked={id === 'overview'} aria-controls={`quota-${id}`} />
+          <span>{labels[id]}</span>
+        </label>
+        <div class="quota-panel" id={`quota-${id}`}>
+          {rows.map((row, index) => (
+            <div class="quota-entry" style={`--index:${index}`}>
+              <strong>
+                {id === 'overview' && <span>{labels[groups[index].id]}</span>}
+                {row.name}
+              </strong>
+              {[row.fiveHour, row.weekly].map((value, i) => (
+                <div>
+                  <i style={`width:${value / max * 100}%`}></i>
+                  <b><span class="sr-only">{periods[i]} </span>≈ {value}%</b>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </Fragment>
+    );
+  })}
+</div>

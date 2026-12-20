@@ -12,6 +12,7 @@ export type HomeFeature = typeof homeOrder[number];
 type HomeFeatures = {
   names: Record<HomeFeature, string>;
   descriptions: Record<typeof featurePairs[number]['items'][number], string>;
+  quota: { estimate: string; overview: string; model: string; project: string; session: string };
   switchTitle: string;
   setup: string;
   instructions: string;
@@ -32,6 +33,7 @@ export const homeFeatures: Record<Lang, HomeFeatures> = {
       'quota-monitoring': '分别查看 5 小时和每周的剩余额度与重置倒计时，提前安排下一段工作。',
       'screen-edge': '鼠标靠近屏幕边缘，浮窗就会展开，显示剩余额度、重置时间和今日用量。移开后自动收起。',
     },
+    quota: { estimate: '预估消耗', overview: '概览', model: '模型', project: '项目', session: '会话' },
     switchTitle: '对比剩余额度，一键切换账号。',
     setup: '如何开启贴边浮窗', instructions: '在 macOS 或 Windows 上打开「设置 → 贴边浮窗」，开启「显示贴边浮窗」，再选择屏幕边缘和显示器。',
     today: '今日用量', used: '5 小时预估消耗',
@@ -48,6 +50,7 @@ export const homeFeatures: Record<Lang, HomeFeatures> = {
       'quota-monitoring': '分別查看 5 小時和每週的剩餘額度與重設倒數，提前安排下一項工作。',
       'screen-edge': '將滑鼠移到螢幕邊緣，浮窗就會展開，顯示剩餘額度、重設時間與今日用量。移開後自動收起。',
     },
+    quota: { estimate: '預估消耗', overview: '概覽', model: '模型', project: '專案', session: '工作階段' },
     switchTitle: '比較剩餘額度，一鍵切換帳號。',
     setup: '如何開啟貼邊浮窗', instructions: '在 macOS 或 Windows 開啟「設定 → 貼邊浮窗」，開啟浮窗後選擇螢幕邊緣與顯示器。',
     today: '今日用量', used: '5 小時預估消耗',
@@ -64,6 +67,7 @@ export const homeFeatures: Record<Lang, HomeFeatures> = {
       'quota-monitoring': 'Check how much quota remains in each window and when each limit resets before starting your next task.',
       'screen-edge': 'Move your pointer to the screen edge to see remaining quota, reset times and today’s usage. Move away to tuck the panel back in.',
     },
+    quota: { estimate: 'Estimated usage', overview: 'Overview', model: 'Model', project: 'Project', session: 'Session' },
     switchTitle: 'Compare quotas and switch accounts in one click.',
     setup: 'Enable Screen Edge', instructions: 'On macOS or Windows, open Settings → Screen Edge. Turn on Show Screen Edge, then choose an edge and a display.',
     today: 'Today', used: 'Est. 5-hour use',
@@ -80,6 +84,7 @@ export const homeFeatures: Record<Lang, HomeFeatures> = {
       'quota-monitoring': 'Prüfe vor der nächsten Aufgabe, wie viel Kontingent in beiden Zeitfenstern bleibt und wann jedes Limit zurückgesetzt wird.',
       'screen-edge': 'Bewege den Zeiger zum Bildschirmrand, um Restkontingent, Rücksetzzeiten und Tagesverbrauch zu sehen. Beim Wegbewegen schließt sich das Fenster.',
     },
+    quota: { estimate: 'Verbrauch (ca.)', overview: 'Übersicht', model: 'Modell', project: 'Projekt', session: 'Sitzung' },
     switchTitle: 'Kontingente vergleichen und mit einem Klick wechseln.',
     setup: 'Screen Edge aktivieren', instructions: 'Öffne unter macOS oder Windows die Einstellungen für Screen Edge. Aktiviere die Anzeige und wähle Bildschirmrand und Monitor.',
     today: 'Heute', used: '5 Std. geschätzt',
@@ -96,6 +101,7 @@ export const homeFeatures: Record<Lang, HomeFeatures> = {
       'quota-monitoring': '次の作業に入る前に、5 時間枠と週間枠それぞれの残量とリセットまでの時間を確認できます。',
       'screen-edge': '画面端にポインタを移動すると、残り枠、リセット時刻、今日の使用量が表示されます。離すと自動で閉じます。',
     },
+    quota: { estimate: '推定消費量', overview: '概要', model: 'モデル', project: 'プロジェクト', session: 'セッション' },
     switchTitle: '残り枠を比べて、ワンクリックで切り替え。',
     setup: 'Screen Edge を有効にする', instructions: 'macOS または Windows のアプリ設定で Screen Edge を有効にし、表示する画面端とディスプレイを選びます。',
     today: '今日の使用量', used: '5 時間の推定消費',
@@ -112,6 +118,7 @@ export const homeFeatures: Record<Lang, HomeFeatures> = {
       'quota-monitoring': '다음 작업을 시작하기 전에 5시간 및 주간 한도가 각각 얼마나 남았는지, 언제 초기화되는지 확인하세요.',
       'screen-edge': '포인터를 화면 가장자리로 옮겨 남은 한도, 초기화 시각과 오늘 사용량을 확인하세요. 포인터를 옮기면 패널이 자동으로 닫힙니다.',
     },
+    quota: { estimate: '예상 소모량', overview: '개요', model: '모델', project: '프로젝트', session: '세션' },
     switchTitle: '남은 한도를 비교하고 클릭 한 번으로 계정을 전환하세요.',
     setup: 'Screen Edge 켜기', instructions: 'macOS 또는 Windows 앱 설정에서 Screen Edge를 켜고 화면 가장자리와 디스플레이를 선택하세요.',
     today: '오늘 사용량', used: '5시간 예상 소모',
