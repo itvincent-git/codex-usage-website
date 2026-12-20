@@ -41,7 +41,7 @@
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-.hero-copy p { text-wrap:balance; max-width: 22em; margin: 29px 0 34px; font-size: clamp(18px,1.62vw,22px); line-height: 1.55; color: var(--muted); }
+.hero-copy > p { text-wrap:balance; max-width: 22em; margin: 29px 0 34px; font-size: clamp(18px,1.62vw,22px); line-height: 1.55; color: var(--muted); }
 .hero-actions, .hero-proof, .story-copy a { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .explore { border: 1.5px solid #b0b4cd; background: #ffffff59; }
 .hero-proof { gap: 7px; margin-top: 25px; font-size: 14px; color: var(--muted); font-weight: 510; }
@@ -181,7 +181,7 @@
 @media (max-width:900px) {
   .hero-grid { display:flex; flex-direction:column; text-align:center; gap:60px; padding:60px 0 100px; }
   .hero h1 { font-size:clamp(52px,10vw,76px); }
-  .hero-copy p { margin:23px auto 26px; max-width:28em; }
+  .hero-copy > p { margin:23px auto 26px; max-width:28em; }
   .hero-actions,.hero-proof { justify-content:center; }
   .stage,.scene { width:min(95%,580px); }
   .down { bottom:1%; }
@@ -195,7 +195,7 @@
 @media (max-width:700px) {
   .hero-grid { padding:35px 0 78px; gap:40px; }
   .hero h1 { font-size:clamp(44px,13.7vw,70px); }
-  .hero-copy p { font-size:17px; margin:18px auto 22px; }
+  .hero-copy > p { font-size:17px; margin:18px auto 22px; }
   .hero-actions { gap:9px; }
   .hero-actions .button { font-size:14px; min-height:48px; padding-inline:15px; gap:6px; }
   .hero-proof { margin-top:14px; font-size:12px; gap:5px; }

@@ -223,6 +223,25 @@ async (page) => {
     await macPage.keyboard.press('Tab');
     assert(await button.getAttribute('aria-expanded') === 'false', 'Mac tab-out left popover open');
   }
+  for (const [prefix] of locales) {
+    for (const [width, height] of [[1366, 768], [1280, 650], [390, 844]]) {
+      await macPage.setViewportSize({ width, height });
+      await macPage.goto(`${origin}${prefix}/`, { waitUntil: 'domcontentloaded' });
+      await macPage.locator('.hero button[data-primary-download]').click();
+      const menu = macPage.locator('.hero .mac-choices');
+      const label = `Mac picker ${prefix} at ${width}x${height}`;
+      assert(await menu.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const header = document.querySelector('.site-header').getBoundingClientRect();
+        return box.top >= header.bottom && box.bottom <= innerHeight && box.left >= 0 &&
+          box.right <= innerWidth && el.scrollHeight <= el.clientHeight;
+      }), label + ' clipped');
+      assert(await menu.evaluate(el => {
+        const fontSize = selector => parseFloat(getComputedStyle(el.querySelector(selector)).fontSize);
+        return fontSize('.chip-help') < fontSize('a');
+      }), label + ' help text should be smaller than the options');
+    }
+  }
   await mac.close();
 
   const noJS = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
