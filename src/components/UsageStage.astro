@@ -1,10 +1,10 @@
 ---
-import { ChartColumn, CalendarDays, Settings2, Layers, MessagesSquare, ChevronDown, Folder } from 'lucide-react';
-import { featureVisualCopy } from '../lib/feature-visual-copy';
+import { ChartColumn, ChartSpline, CalendarDays, Settings2, Layers, MessagesSquare, ChevronDown, Folder } from 'lucide-react';
+import { homeFeatures } from '../lib/home-features';
 import { copy, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
-const { projectUsage: project, sessionDetail: session, docs, features } = copy[Astro.props.lang];
+const { projectUsage: project, sessionDetail: session, features } = copy[Astro.props.lang];
 const heights = [25,38,31,50,43,29,61,73,48,55,39,25,62,83,54,43,32,66,49,77,94,69,53,35,60,72,48,59,83,67];
 const spark = 'M2 32 Q9 31 15 25 T30 23 T45 19 T60 23 T75 21 T92 14 T108 11 T122 13 T138 16 T155 11 T172 3';
 const icons = [ChartColumn, MessagesSquare, Folder, Layers, Settings2];
@@ -32,13 +32,13 @@ const icons = [ChartColumn, MessagesSquare, Folder, Layers, Settings2];
   <div class="stage-quota">
     <svg viewBox="0 0 80 80" fill="none" stroke-width="8">
       <circle cx="40" cy="40" r="35" stroke="#def6ef"/>
-      <circle class="arc" cx="40" cy="40" r="35" stroke="#0cbe95" stroke-linecap="round" pathLength="100" stroke-dasharray="74 100" transform="rotate(-90 40 40)"/>
+      <circle class="arc" cx="40" cy="40" r="35" stroke="#0cbe95" stroke-linecap="round" pathLength="100" stroke-dasharray="26 100" transform="rotate(-90 40 40)"/>
     </svg>
-    <div>{featureVisualCopy[Astro.props.lang].fiveHour}<strong><span data-value="74">74</span>%</strong></div>
+    <div>{homeFeatures[Astro.props.lang].used}<strong><span data-value="26">26</span>%</strong></div>
   </div>
-  <div class="stage-sessions">
-    <div><MessagesSquare />{docs.names.sessions}</div>
-    <strong>2.45M <small>{featureVisualCopy[Astro.props.lang].tokens}</small></strong>
+  <div class="stage-cost">
+    <div><ChartSpline />{project.cost}</div>
+    <strong>$24.80</strong>
     <svg viewBox="0 0 174 40" fill="none">
       <defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#8363ff" stop-opacity=".34"/><stop offset="1" stop-color="#8363ff" stop-opacity="0"/></linearGradient></defs>
       <path d={spark + ' V40 H2Z'} fill="url(#area)"/>

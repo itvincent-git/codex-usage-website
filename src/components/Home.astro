@@ -1,18 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PrimaryDownload from './PrimaryDownload.astro';
-import FeatureVisual from './FeatureVisual.astro';
+import { detailStories, featurePairs, homeFeatures, homeOrder } from '../lib/home-features';
 import UsageStage from './UsageStage.astro';
 import FeatureScene from './FeatureScene.astro';
 import { ArrowDown, ArrowRight, ChevronDown, ShieldCheck } from 'lucide-react';
 import '../styles/home.css';
-import { copy, featureSlugs, pathFor, repo, site, type Lang } from '../lib/site';
+import { copy, pathFor, repo, site, type Lang } from '../lib/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = copy[lang];
+const tour = homeFeatures[lang];
+const featureLinks = homeOrder.map(id => ({ label: tour.names[id], href: '#' + id }));
 const softwareSchema = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Codex Usage Desktop', url: `${site}${pathFor(lang)}`, description: t.home.lead, applicationCategory: 'DeveloperApplication', operatingSystem: 'macOS, Windows 10, Windows 11', isAccessibleForFree: true, license: `${repo}/blob/main/LICENSE`, downloadUrl: `${site}${pathFor(lang, 'download')}`, inLanguage: t.locale };
 ---
-<BaseLayout lang={lang} title={`Codex Usage Desktop — ${t.home.title}`} description={t.home.lead} schema={softwareSchema}>
+<BaseLayout lang={lang} title={`Codex Usage Desktop — ${t.home.title}`} description={t.home.lead} schema={softwareSchema} featureLinks={featureLinks}>
   <div class="tour">
     <section class="hero" data-tone="#f4f3ff">
       <svg class="silk" viewBox="0 0 1440 820" preserveAspectRatio="none" aria-hidden="true">
@@ -44,24 +46,38 @@ const softwareSchema = { '@context': 'https://schema.org', '@type': 'SoftwareApp
       <a class="down" href="#features" aria-label={t.home.secondary}><ChevronDown size={28}/></a>
     </section>
 
-    <section class="panorama tour-wrap" id="features" data-tone="#ffffff">
-      <h2>{t.home.title}</h2>
-      <p>{t.home.sectionLead}</p>
-      <div class="overview sheet" data-motion>
-        <div class="stage-title"><i></i><i></i><i></i><b>Codex Usage Desktop</b></div>
-        <FeatureVisual lang={lang} slug="usage-tracking" label={t.features['usage-tracking'].imageAlt} />
-      </div>
-      <p class="visual-note">{t.home.visualNote}</p>
-    </section>
+    {featurePairs.map(({ tone, items }, index) => (
+      <section id={index === 0 ? 'features' : undefined} class="feature-pair tour-wrap" data-tone={tone}>
+        {items.map(slug => (
+          <article id={slug} class="pair-item" data-feature={slug}>
+            <h2>{tour.names[slug]}</h2>
+            <p>{tour.descriptions[slug]}</p>
+            <FeatureScene lang={lang} slug={slug}/>
+            <div class="pair-actions">
+              {slug === 'screen-edge' ?
+                <details>
+                  <summary>{tour.setup}<ChevronDown size={18}/></summary>
+                  <p>{tour.instructions}</p>
+                </details> :
+                <a class="feature-card" href={pathFor(lang, slug === 'quota-consumption' ? 'docs/projects-and-models' : slug)}>
+                  {slug === 'usage-tracking' ? t.features[slug].name : t.common.learn}<ArrowRight size={18}/>
+                </a>}
+              {slug === 'usage-tracking' && <a href={pathFor(lang, 'cost-analysis')}>{t.features['cost-analysis'].name}<ArrowRight size={18}/></a>}
+            </div>
+          </article>
+        ))}
+        {index === 0 && <p class="visual-note">{t.home.visualNote}</p>}
+      </section>
+    ))}
 
-    {featureSlugs.map((slug, index) => {
+    {detailStories.map((slug) => {
       const feature = t.features[slug];
       return (
-        <section class="story tour-wrap" data-tone={['#edf5ff','#eafbf5','#fff4e8','#f5eeff','#eef3ff'][index]}>
+        <section id={slug} data-feature={slug} class="story tour-wrap" data-tone={slug === 'session-analysis' ? '#f5eeff' : '#eef3ff'}>
           <div class="story-copy">
-            <span>{feature.name}</span>
-            <h2>{feature.title}</h2>
-            <p>{feature.description}</p>
+            <span>{tour.names[slug]}</span>
+            <h2>{slug === 'account-management' ? tour.switchTitle : t.sessionDetail.title}</h2>
+            <p>{slug === 'account-management' ? feature.description : t.sessionDetail.body}</p>
             <a class="feature-card" href={pathFor(lang, slug)}>{t.common.learn}<ArrowRight size={19}/></a>
           </div>
           <FeatureScene lang={lang} slug={slug}/>

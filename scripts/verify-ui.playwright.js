@@ -30,6 +30,7 @@ async (page) => {
     return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05);
   }, surfaceSelector);
   const ratios = [];
+  const priority = ['quota-consumption', 'usage-tracking', 'quota-monitoring', 'screen-edge', 'session-analysis', 'account-management'];
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await go('/zh');
@@ -57,7 +58,12 @@ async (page) => {
   }
   assert(await nav.locator('details').getAttribute('open') !== null, 'Diagonal hover closed feature disclosure');
   await nav.locator('.feature-nav-popover a').first().click();
-  assert(page.url().slice(origin.length) === '/zh/usage-tracking/', 'Feature link did not navigate');
+  await page.waitForURL(origin + '/zh/#quota-consumption');
+  assert(!await nav.locator('details').evaluate(el => el.open), 'Feature menu stayed open');
+  const targets = await nav.locator('.feature-nav-popover a').evaluateAll(links => links.map(a => a.hash.slice(1)));
+  assert(targets.join() === priority.join(), 'Homepage feature menu order');
+  await page.locator('#usage-tracking a').first().click();
+  assert(page.url().slice(origin.length) === '/zh/usage-tracking/', 'Usage link did not navigate');
 
   for (const [prefix, closeLabel, skipLabel] of locales) {
     await page.setViewportSize({ width: 1440, height: 1000 });
@@ -104,7 +110,7 @@ async (page) => {
     for (const size of [{ width: 667, height: 320 }, { width: 375, height: 812 }]) {
       await page.setViewportSize(size);
       await go(prefix);
-      for (const selector of ['.stage-head strong', '.stage-quota strong', '.stage-sessions strong']) {
+      for (const selector of ['.stage-head strong', '.stage-quota strong', '.stage-cost strong']) {
         const metric = page.locator(selector);
         assert(await metric.isVisible() && await metric.evaluate(el => parseFloat(getComputedStyle(el).fontSize)) >= 16, `Mobile metric: ${selector}`);
       }
@@ -132,6 +138,11 @@ async (page) => {
   await go();
   await page.locator('.stage.playing').waitFor();
   assert(await page.locator('.stage-window').evaluate(el => el.getAnimations().length > 0), 'Missing window entrance');
+  for (const [left, right] of [[priority[0], priority[1]], [priority[2], priority[3]]]) {
+    const a = await page.locator('#' + left).boundingBox();
+    const b = await page.locator('#' + right).boundingBox();
+    assert(a.y === b.y && Math.abs(a.width - b.width) < 1, 'Equal priority features must share a row');
+  }
   const dials = page.locator('.gauges');
   await dials.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
   await page.locator('.scene.playing[data-counted] .gauges').waitFor();
@@ -204,7 +215,11 @@ async (page) => {
     assert(fallback.url().slice(origin.length) === `${target}/docs/quota/`, 'No-JS language navigation');
     await fallback.goto(`${origin}${prefix}/`, { waitUntil: 'domcontentloaded' });
     assert(await fallback.locator('.stage-head strong').textContent() === '42.6M', 'Missing no-JS token total');
-    assert(await fallback.locator('.story a').count() === 6, 'Missing feature or privacy link');
+    const features = await fallback.locator('[data-feature]').evaluateAll(els => els.map(el => el.id));
+    assert(features.join() === priority.join(), 'Feature order: ' + prefix);
+    assert(await fallback.locator('[data-feature] a, .privacy a').count() === 7, 'Missing feature or privacy link');
+    await fallback.locator('#screen-edge summary').click();
+    assert(await fallback.locator('#screen-edge details p').isVisible(), 'Screen Edge setup instructions');
     assert(await fallback.locator('[data-primary-download]').first().getAttribute('href') === `${prefix}/download/`, 'No-JS download fallback');
   }
   await noJS.close();

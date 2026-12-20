@@ -4,12 +4,12 @@ import { copy, equivalents, featureSlugs, pathFor, repo, site, type Lang } from 
 import '../styles/global.css';
 import '../styles/visuals.css';
 
-interface Props { lang: Lang; section?: string; title: string; description: string; image?: string; schema?: Record<string, unknown>; noindex?: boolean }
+interface Props { featureLinks?: { label: string; href: string }[]; lang: Lang; section?: string; title: string; description: string; image?: string; schema?: Record<string, unknown>; noindex?: boolean }
 const { lang, section = '', title, description, image = '/og.png', schema, noindex = false } = Astro.props;
 const t = copy[lang];
 const reading = section.startsWith('docs');
 const canonical = `${site}${pathFor(lang, section)}`;
-const featureLinks = featureSlugs.map((slug) => ({ label: t.features[slug].name, href: pathFor(lang, slug) }));
+const featureLinks = Astro.props.featureLinks ?? featureSlugs.map((slug) => ({ label: t.features[slug].name, href: pathFor(lang, slug) }));
 const navLinks = [
   { label: t.nav.features, href: `${pathFor(lang)}#features` },
   { label: t.nav.docs, href: pathFor(lang, 'docs') },
@@ -59,7 +59,7 @@ const jsonLd = schema ?? { '@context': 'https://schema.org', '@type': 'WebPage',
         <div class="header-inner flex h-[84px] items-center justify-between gap-7 max-[700px]:h-[70px] wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))]">
           <a class="brand inline-flex items-center gap-2 whitespace-nowrap text-[17px] font-semibold tracking-[-.02em]" href={pathFor(lang)} aria-label={`Codex Usage Desktop — ${t.common.home}`}><img src="/favicon.png" alt="" width="34" height="34" /> <span>Codex Usage<span class="brand-suffix"> Desktop</span></span></a>
           <nav class="desktop-nav ml-auto flex items-center gap-[37px] text-sm font-semibold text-[#646a75] [&_a:hover]:text-[#8468c5] max-[900px]:gap-4 max-[700px]:hidden dark:text-[#bec0ca]" aria-label="Primary">
-            <div class="feature-nav">
+            <div class:list={['feature-nav', { 'home-nav': Astro.props.featureLinks }]}>
               <a href={`${pathFor(lang)}#features`}>{t.nav.features}</a>
               <details class="feature-disclosure">
                 <summary aria-label={t.nav.features} aria-controls="feature-links"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
@@ -101,6 +101,7 @@ const jsonLd = schema ?? { '@context': 'https://schema.org', '@type': 'WebPage',
         nav.addEventListener('focusout', (event) => {
           if (!nav.contains(event.relatedTarget as Node | null)) close();
         });
+        nav.querySelector('.home-nav .feature-nav-popover')?.addEventListener('click', close);
         document.addEventListener('pointerdown', (event) => {
           if (!nav.contains(event.target as Node)) close();
         });

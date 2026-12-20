@@ -1,19 +1,35 @@
 ---
-import { Check, Folder, FileText, LockKeyhole, MessagesSquare } from 'lucide-react';
-import { copy, type Lang, type FeatureSlug } from '../lib/site';
+import { Check, FileText, LockKeyhole, MessagesSquare, MousePointer2 } from 'lucide-react';
+import { copy, type Lang } from '../lib/site';
+import { homeFeatures, type HomeFeature } from '../lib/home-features';
 import FeatureVisual from './FeatureVisual.astro';
 import { featureVisualCopy } from '../lib/feature-visual-copy';
 
-interface Props { lang: Lang; slug: FeatureSlug | 'privacy' }
+interface Props { lang: Lang; slug: HomeFeature | 'privacy' }
 const { lang, slug } = Astro.props;
 const { projectUsage: project, sessionDetail: session, features, home } = copy[lang];
 const sample = featureVisualCopy[lang];
-const costs = [12.4, 8.6, 3.8];
+const tour = homeFeatures[lang];
+const projects = [
+  { name: 'sample-app', fiveHour: 16, weekly: 3.2 },
+  { name: 'design-system', fiveHour: 7, weekly: 1.4 },
+  { name: 'docs-site', fiveHour: 3, weekly: 0.6 },
+];
 const trend = [28,40,32,51,43,60,64,35,28,52,65,48,68,76,94,69,49,54,42,55,69];
 ---
-<div class="scene" data-motion role="img" aria-label={slug === 'privacy' ? home.privacyTitle : features[slug].name + ' · ' + home.visualNote}>
+<div class="scene" data-motion role="img" aria-label={slug === 'privacy' ? home.privacyTitle : tour.names[slug] + ' · ' + home.visualNote}>
+  {slug === 'quota-consumption' && <div class="consumption sheet">
+    <div class="quota-key"><b>{sample.projectUsage}</b><span>{sample.shortFiveHour}</span><span>{sample.shortWeekly}</span></div>
+    {projects.map((row, index) => <div class="quota-project" style={`--index:${index}`}>
+      <strong>{row.name}</strong>
+      {[row.fiveHour, row.weekly].map(value => <div><i style={`width:${value / projects[0].fiveHour * 100}%`}></i><b>≈ {value}%</b></div>)}
+    </div>)}
+  </div>}
   {slug === 'usage-tracking' && <div class="trend sheet">
-    <div>{project.total}<strong><span data-value="42.6">42.6</span>M</strong></div>
+    <div class="trend-totals">
+      <div>{project.total}<strong><span data-value="42.6">42.6</span>M</strong></div>
+      <div>{project.cost}<strong>$24.80</strong></div>
+    </div>
     <div class="trend-plot">
       {trend.map((height, i) => <i style={`height:${height}%;--index:${i}`}></i>)}
       <svg viewBox="0 0 420 100" preserveAspectRatio="none">
@@ -37,11 +53,21 @@ const trend = [28,40,32,51,43,60,64,35,28,52,65,48,68,76,94,69,49,54,42,55,69];
       <small>{sample.resets[i]}</small>
     </div>)}
   </div>}
-  {slug === 'cost-analysis' && <div class="costs">
-    {costs.map((cost, i) => <div class="cost-row sheet" style={`--index:${i}`}>
-      <Folder /><b>{['sample-app','design-system','docs-site'][i]}</b><strong>${cost.toFixed(2)}</strong>
-      <div><i style={`width:${cost / costs[0] * 100}%`}></i></div>
-    </div>)}
+  {slug === 'screen-edge' && <div class="edge-desktop">
+    <div class="edge-workspace">
+      <div class="stage-title"><i></i><i></i><i></i></div>
+      {[52, 69, 45, 58, 34, 48, 62, 37].map(width => <i style={`width:${width}%`}></i>)}
+    </div>
+    <div class="edge-panel">
+      <strong><img src="/favicon.png" alt="" width="32" height="32"/>Codex Usage</strong>
+      {[74, 48].map((value, i) => <div class="edge-limit">
+        <div>{i ? sample.weekly : sample.fiveHour}<b>{value}%</b></div>
+        <i style={`--value:${value}%`}></i>
+        <small>{sample.resets[i]}</small>
+      </div>)}
+      <div class="edge-day">{tour.today}<b>2.45M · $1.42</b></div>
+    </div>
+    <MousePointer2 className="edge-pointer" fill="currentColor" />
   </div>}
   {slug === 'session-analysis' && <div class="timeline sheet">
     <div class="timeline-head"><MessagesSquare />{session.sampleTitle}<Check /></div>
