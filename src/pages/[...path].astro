@@ -1,11 +1,13 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PrimaryDownload from '../components/PrimaryDownload.astro';
-import FeatureVisual from '../components/FeatureVisual.astro';
-import SessionDetailVisual from '../components/SessionDetailVisual.astro';
-import ProjectUsageSection from '../components/ProjectUsageSection.astro';
-import { copy, docSlugs, downloads, featureSlugs, languages, pathFor, releases, repo, site, websiteRepo, type DocSlug, type FeatureSlug, type Lang } from '../lib/site';
+import DownloadPage from '../components/DownloadPage.astro';
+import FeaturePage from '../components/FeaturePage.astro';
+import GuideIndex from '../components/GuideIndex.astro';
+import GuideNav from '../components/GuideNav.astro';
+import { ArrowUpRight, ChevronRight } from 'lucide-react';
+import '../styles/guides.css';
+import { copy, docSlugs, downloads, featureSlugs, languages, pathFor, repo, site, websiteRepo, type DocSlug, type FeatureSlug, type Lang } from '../lib/site';
 
 export async function getStaticPaths() {
   const routes = [];
@@ -36,83 +38,29 @@ const description = isDownload ? t.download.lead : isDocsIndex ? t.docs.lead : f
 const schema = isDownload ? { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Codex Usage Desktop', description: t.download.lead, applicationCategory: 'DeveloperApplication', operatingSystem: 'macOS, Windows 10, Windows 11', isAccessibleForFree: true, downloadUrl: [downloads.windows, downloads.arm, downloads.intel], url: `${site}${pathFor(lang, section)}`, inLanguage: t.locale } : isDoc ? { '@context': 'https://schema.org', '@type': 'TechArticle', headline: title, description, inLanguage: t.locale, url: `${site}${pathFor(lang, section)}`, publisher: { '@type': 'Organization', name: 'Codex Usage Desktop', url: repo } } : undefined;
 ---
 <BaseLayout lang={lang} section={section} title={`${title} | Codex Usage Desktop`} description={description} schema={schema}>
-  {isDownload && <>
-    <section class="page-hero py-[80px] pb-[55px] text-center max-[700px]:py-[62px] max-[700px]:pb-[42px]"><div class="wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))]"><span class="eyebrow inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.14em] text-brand-label before:size-2 before:rounded-full before:bg-brand-dot before:shadow-[0_0_0_5px_#e9e0fb] before:content-[''] dark:text-brand-light">{t.nav.download}</span><h1>{t.download.title}</h1><p class="lead">{t.download.lead}</p></div></section>
-    <div class="wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))] download-grid grid grid-cols-2 gap-[22px] py-10 pb-[35px] max-[700px]:grid-cols-1 max-[700px]:pt-5">
-      <section class="download-card rounded-3xl border border-[#e9e5eb] bg-white p-8 shadow-[0_10px_35px_#5956750c] dark:border-[#39404e] dark:bg-[#242a35]"><span class="eyebrow inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.14em] text-brand-label before:size-2 before:rounded-full before:bg-brand-dot before:shadow-[0_0_0_5px_#e9e0fb] before:content-[''] dark:text-brand-light">Windows</span><h2>{t.download.windows}</h2><p>{t.download.windowsNote}</p><a class="button button-primary" href={downloads.windows}>{t.nav.download} Windows <span aria-hidden="true">↗</span></a></section>
-      <section class="download-card rounded-3xl border border-[#e9e5eb] bg-white p-8 shadow-[0_10px_35px_#5956750c] dark:border-[#39404e] dark:bg-[#242a35]"><span class="eyebrow inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.14em] text-brand-label before:size-2 before:rounded-full before:bg-brand-dot before:shadow-[0_0_0_5px_#e9e0fb] before:content-[''] dark:text-brand-light">Mac</span><h2>{t.download.mac}</h2><p>{t.download.macNote}</p><p class="chip-help">{t.download.chipHelp}</p><div class="download-options flex flex-wrap gap-2.5"><a class="button button-primary" href={downloads.arm}>{t.download.arm} <span aria-hidden="true">↗</span></a><a class="button button-secondary" href={downloads.intel}>{t.download.intel} <span aria-hidden="true">↗</span></a></div></section>
-    </div>
-    <div class="wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))] download-notes grid grid-cols-2 gap-[18px] pb-[90px] max-[700px]:grid-cols-1 max-[700px]:pb-[55px]"><div class="note rounded-[20px] bg-[#f1eff6] p-[25px] dark:bg-[#282c3b]"><h3>{t.download.requirements}</h3><p>{t.download.requireBody} <a class="text-link font-bold text-brand-link hover:underline dark:text-brand-light" href={pathFor(lang, 'docs/getting-started')}>{t.common.learn} →</a></p></div><div class="note rounded-[20px] bg-[#f1eff6] p-[25px] dark:bg-[#282c3b]"><h3>{t.download.firstLaunch}</h3><p>{t.download.firstLaunchBody}</p></div></div>
-    <a class="text-link font-bold text-brand-link hover:underline dark:text-brand-light release-link mb-[90px] block text-center max-[700px]:mb-[60px]" href={releases}>{t.download.releases} ↗</a>
-  </>}
-  {feature && featureSlug && <>
-    <section class="page-hero py-[80px] pb-[55px] text-center max-[700px]:py-[62px] max-[700px]:pb-[42px]"><div class="wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))]"><span class="eyebrow inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.14em] text-brand-label before:size-2 before:rounded-full before:bg-brand-dot before:shadow-[0_0_0_5px_#e9e0fb] before:content-[''] dark:text-brand-light">{feature.eyebrow}</span><h1>{feature.title}</h1><p class="lead">{feature.description}</p></div></section>
-    <section class="wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))] feature-layout py-[65px] pb-[105px] max-[700px]:py-[50px] max-[700px]:pb-[75px]">
-      <div class="feature-detail grid grid-cols-[1fr_1.12fr] items-center gap-[55px] max-[900px]:gap-[30px] max-[700px]:grid-cols-1">
-        <div>
-          <span class="eyebrow inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.14em] text-brand-label before:size-2 before:rounded-full before:bg-brand-dot before:shadow-[0_0_0_5px_#e9e0fb] before:content-[''] dark:text-brand-light">Codex Usage Desktop</span>
-          <h2>{feature.name}</h2>
-          <ul class="point-list my-6 mb-[30px] grid list-none gap-4 p-0">
-            {feature.points.map((point) => <li>{point}</li>)}
-          </ul>
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <PrimaryDownload lang={lang} label={t.common.get} />
-            {featureSlug === 'account-management' && (
-              <a class="text-link inline-flex min-h-11 items-center gap-2 font-bold text-brand-link hover:underline dark:text-brand-light" href={pathFor(lang, 'docs/accounts')}>
-                {t.docs.open} <span aria-hidden="true">↗</span>
-              </a>
-            )}
-          </div>
-        </div>
-        <div class="feature-screenshot rounded-3xl border border-[#e8e2ed] bg-white p-3 shadow-[0_25px_70px_#64598324] max-[700px]:order-first dark:border-[#414657] dark:bg-[#272b37]">
-          <FeatureVisual lang={lang} slug={featureSlug} label={feature.imageAlt} />
-          <p class="visual-note">{t.home.visualNote}</p>
-        </div>
+  {isDownload && <DownloadPage lang={lang} />}
+  {featureSlug && <FeaturePage lang={lang} slug={featureSlug} />}
+  {isDocsIndex && <GuideIndex lang={lang} descriptions={docDescriptions} />}
+  {entry && content && docSlug && <div class="docs-layout">
+    <GuideNav lang={lang} current={docSlug} />
+    <article id="main-content" tabindex="-1" class="docs-article">
+      <div class="breadcrumbs">
+        <a href={pathFor(lang, 'docs')}>{t.nav.docs}</a>
+        <ChevronRight size={15} />
+        {entry.data.title}
       </div>
-    </section>
-    {featureSlug === 'cost-analysis' && <ProjectUsageSection lang={lang} />}
-    {featureSlug === 'session-analysis' && <section class="session-detail-section"><div class="wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))]"><div class="section-heading mx-auto mb-12 max-w-[670px] text-center"><span class="eyebrow inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.14em] text-brand-label before:size-2 before:rounded-full before:bg-brand-dot before:shadow-[0_0_0_5px_#e9e0fb] before:content-[''] dark:text-brand-light">{t.sessionDetail.eyebrow}</span><h2>{t.sessionDetail.title}</h2><p>{t.sessionDetail.body}</p></div><SessionDetailVisual lang={lang} /><p class="visual-note">{t.sessionDetail.note}</p></div></section>}
-    <section class="related bg-[#f1eff5] py-[72px] dark:bg-[#252538]"><div class="wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))]"><div class="section-heading mx-auto mb-12 max-w-[670px] text-center"><h2>{t.home.sectionTitle}</h2></div><div class="related-grid grid grid-cols-4 gap-4 max-[900px]:grid-cols-2 max-[700px]:grid-cols-1">{featureSlugs.filter((slug) => slug !== featureSlug).map((slug) => <a href={pathFor(lang, slug)}>{t.features[slug].name}<span>↗</span></a>)}</div></div></section>
-  </>}
-  {isDocsIndex && <>
-    <section class="page-hero py-[80px] pb-[55px] text-center max-[700px]:py-[62px] max-[700px]:pb-[42px]"><div class="wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))]"><span class="eyebrow inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.14em] text-brand-label before:size-2 before:rounded-full before:bg-brand-dot before:shadow-[0_0_0_5px_#e9e0fb] before:content-[''] dark:text-brand-light">{t.nav.docs}</span><h1>{t.docs.title}</h1><p class="lead">{t.docs.lead}</p></div></section>
-    <div class="wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))]">
-      <section class="docs-start rounded-[20px] bg-[#f1edf8] p-[26px] dark:bg-[#282c3b]" aria-labelledby="docs-start-title">
-        <h2 id="docs-start-title" class="m-0 text-2xl font-bold">{t.docs.startTitle}</h2>
-        <p class="my-3 leading-relaxed text-[#666b79] dark:text-[#b9bdc9]">{t.docs.startBody}</p>
-        <a class="text-link font-bold text-brand-link hover:underline dark:text-brand-light" href={pathFor(lang, 'docs/getting-started')}>{t.docs.names['getting-started']} →</a>
-      </section>
-      <div class="docs-grid grid grid-cols-3 gap-[15px] pt-[30px] pb-[100px] max-[700px]:grid-cols-1 max-[700px]:pb-[70px]">{docSlugs.map((slug) => <a class="doc-card flex min-h-[220px] flex-col gap-4 rounded-[20px] border border-[#ebe8ea] bg-white p-[26px] hover:border-[#baace3] hover:shadow-[0_15px_30px_#6553a619] dark:border-[#39404e] dark:bg-[#242a35]" href={pathFor(lang, `docs/${slug}`)}><strong>{t.docs.names[slug]}</strong><p class="m-0 text-sm leading-relaxed text-[#666b79] dark:text-[#b9bdc9]">{docDescriptions.get(`${lang}/${slug}`)}</p><span class="mt-auto">{t.docs.open} ↗</span></a>)}</div>
-    </div>
-  </>}
-  {entry && content && docSlug && <div class="wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))] docs-layout grid grid-cols-[245px_minmax(0,1fr)] gap-[72px] pt-[60px] pb-[110px] max-[900px]:grid-cols-[205px_minmax(0,1fr)] max-[900px]:gap-[35px] max-[700px]:block max-[700px]:pt-[35px]">
-    <aside class="docs-sidebar sticky top-[22px] grid max-h-[calc(100dvh-44px)] content-start gap-0.5 self-start overflow-y-auto max-[700px]:hidden">
-      <h2>{t.docs.all}</h2>
-      <nav class="grid gap-0.5" aria-label={t.docs.all}>
-        {docSlugs.map((slug) => <a href={pathFor(lang, `docs/${slug}`)} aria-current={slug === docSlug ? 'page' : undefined}>{t.docs.names[slug]}</a>)}
-      </nav>
-    </aside>
-    <details class="docs-mobile-nav mb-8 rounded-2xl border border-[#e3dfe8] min-[700px]:hidden dark:border-[#3d414e]">
-      <summary class="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 text-sm">
-        <span>{t.docs.all}</span><strong>{entry.data.title}</strong><span aria-hidden="true">⌄</span>
-      </summary>
-      <nav class="grid max-h-[60dvh] gap-1 overflow-y-auto p-2 pt-0" aria-label={t.docs.all}>
-        {docSlugs.map((slug) => <a href={pathFor(lang, `docs/${slug}`)} aria-current={slug === docSlug ? 'page' : undefined}>{t.docs.names[slug]}</a>)}
-      </nav>
-    </details>
-    <article id="main-content" tabindex="-1" class="docs-article max-w-[760px]">
-      <div class="breadcrumbs"><a href={pathFor(lang, 'docs')}>{t.nav.docs}</a> / {entry.data.title}</div>
       <h1>{entry.data.title}</h1>
       <p class="article-lead">{entry.data.description}</p>
-      <nav class="doc-toc my-8 rounded-2xl border border-[#e3dfe8] p-5 dark:border-[#3d414e]" aria-label={t.docs.onThisPage}>
-        <h2 class="m-0 text-sm font-bold">{t.docs.onThisPage}</h2>
-        <ul class="mb-0 mt-3 grid gap-2 pl-5 text-sm leading-relaxed">
-          {content.headings.filter((heading) => heading.depth === 2).map((heading) => <li><a class="text-brand-link hover:underline dark:text-brand-light" href={`#${heading.slug}`}>{heading.text}</a></li>)}
-        </ul>
+      <nav class="doc-toc" aria-label={t.docs.onThisPage}>
+        <h2>{t.docs.onThisPage}</h2>
+        {content.headings.filter(heading => heading.depth === 2).map(heading =>
+          <a href={`#${heading.slug}`}>{heading.text}</a>
+        )}
       </nav>
       <div class="prose"><content.Content /></div>
-      <a class="text-link font-bold text-brand-link hover:underline dark:text-brand-light doc-edit" href={`${websiteRepo}/edit/main/src/content/docs/${lang}/${docSlug}.mdx`}>{t.docs.edit} ↗</a>
+      <a class="text-link doc-edit" href={`${websiteRepo}/edit/main/src/content/docs/${lang}/${docSlug}.mdx`}>
+        {t.docs.edit} <ArrowUpRight size={16} />
+      </a>
     </article>
   </div>}
-
 </BaseLayout>

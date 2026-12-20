@@ -1,0 +1,60 @@
+---
+import { ArrowRight, Search } from 'lucide-react';
+import { copy, docSlugs, pathFor, type Lang } from '../lib/site';
+import GuideIcon from './GuideIcon.astro';
+
+interface Props { lang: Lang; descriptions: Map<string, string> }
+const { lang, descriptions } = Astro.props;
+const t = copy[lang].docs;
+const [search, empty] = {
+  en: ['Search guides', 'No matching guides. Try a different keyword.'],
+  zh: ['搜索指南', '没有找到相关指南，换个关键词试试。'],
+  'zh-tw': ['搜尋指南', '找不到相關指南，請試試其他關鍵字。'],
+  ja: ['ガイドを検索', '該当するガイドがありません。別のキーワードをお試しください。'],
+  ko: ['가이드 검색', '일치하는 가이드가 없습니다. 다른 검색어를 입력해 보세요.'],
+  de: ['Anleitungen durchsuchen', 'Keine Treffer. Versuche einen anderen Suchbegriff.'],
+}[lang];
+---
+<div class="guide-index">
+  <header>
+    <h1>{t.title}</h1>
+    <p>{t.lead}</p>
+    <label class="guide-search" hidden>
+      <Search size={21} />
+      <input type="search" placeholder={search} aria-label={search} />
+    </label>
+  </header>
+  <section class="docs-start" aria-labelledby="docs-start-title">
+    <div>
+      <h2 id="docs-start-title">{t.startTitle}</h2>
+      <p>{t.startBody}</p>
+    </div>
+    <a class="button button-primary" href={pathFor(lang, 'docs/getting-started')}>{t.names['getting-started']}<ArrowRight size={18} /></a>
+  </section>
+  <div class="docs-grid">
+    {docSlugs.map(slug => <a class="doc-card" href={pathFor(lang, 'docs/' + slug)}>
+      <GuideIcon slug={slug} size={25} />
+      <strong>{t.names[slug]}</strong>
+      <p>{descriptions.get(lang + '/' + slug)}</p>
+      <span>{t.open} <ArrowRight size={16} /></span>
+    </a>)}
+  </div>
+  <p class="guide-empty" role="status" hidden>{empty}</p>
+</div>
+<script>
+  const input = document.querySelector<HTMLInputElement>('.guide-search input')!;
+  const start = document.querySelector<HTMLElement>('.docs-start')!;
+  const empty = document.querySelector<HTMLElement>('.guide-empty')!;
+  const cards = [...document.querySelectorAll<HTMLElement>('.doc-card')].map(card => ({
+    card, text: card.querySelector('strong')!.textContent + ' ' + card.querySelector('p')!.textContent,
+  }));
+  function filterGuides() {
+    const query = input.value.trim().toLowerCase();
+    start.hidden = !!query;
+    for (const {card, text} of cards) card.hidden = !text.toLowerCase().includes(query);
+    empty.hidden = cards.some(({card}) => !card.hidden);
+  }
+  input.parentElement!.hidden = false;
+  input.addEventListener('input', filterGuides);
+  filterGuides();
+</script>

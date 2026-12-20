@@ -1,0 +1,87 @@
+---
+import { ArrowRight, Check, BookOpen } from 'lucide-react';
+import { detailLinks } from '../lib/detail-links';
+import { homeFeatures } from '../lib/home-features';
+import { copy, pathFor, type FeatureSlug, type Lang } from '../lib/site';
+import FeatureScene from './FeatureScene.astro';
+import FeatureVisual from './FeatureVisual.astro';
+import PrimaryDownload from './PrimaryDownload.astro';
+import ProjectUsageSection from './ProjectUsageSection.astro';
+import Ribbon from './Ribbon.astro';
+import SessionDetailVisual from './SessionDetailVisual.astro';
+import '../styles/home.css';
+import '../styles/pages.css';
+
+interface Props { lang: Lang; slug: FeatureSlug }
+const { lang, slug } = Astro.props;
+const t = copy[lang];
+const tour = homeFeatures[lang];
+const feature = t.features[slug];
+const guide = {
+  'usage-tracking': 'dashboard', 'cost-analysis': 'projects-and-models',
+  'quota-monitoring': 'quota', 'session-analysis': 'sessions', 'account-management': 'accounts',
+}[slug];
+const walkthrough = slug === 'usage-tracking' ? 'quota-consumption' : slug === 'quota-monitoring' ? 'screen-edge' : undefined;
+const related = detailLinks(lang).filter(item => item.href.split('#')[0] !== pathFor(lang, slug));
+---
+<div class="tour detail-page">
+  <section class="detail-cover" data-tone="#f4f3ff">
+    <Ribbon />
+    <div class="tour-wrap detail-grid">
+      <div class="detail-copy">
+        <span class="kicker">{feature.eyebrow}</span>
+        <h1>{feature.title}</h1>
+        <p>{feature.description}</p>
+        <ul>
+          {feature.points.map(point => <li><Check size={20} />{point}</li>)}
+        </ul>
+        <div class="detail-actions">
+          <PrimaryDownload lang={lang} label={t.common.get} />
+          <a class="page-link" href={pathFor(lang, 'docs/' + guide)}><BookOpen size={18} />{t.docs.open}</a>
+        </div>
+      </div>
+      <figure>
+        {slug === 'quota-monitoring' || slug === 'account-management'
+          ? <FeatureScene lang={lang} slug={slug} />
+          : <div class="detail-window" data-motion>
+              <FeatureVisual lang={lang} slug={slug} label={feature.imageAlt} />
+            </div>}
+        <figcaption class="visual-note">{t.home.visualNote}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {walkthrough && <section class="tour-wrap detail-grid walkthrough" id={walkthrough} data-tone={walkthrough === 'screen-edge' ? '#eafbf5' : '#f6f7ff'}>
+    <div class="detail-copy">
+      <h2>{tour.names[walkthrough]}</h2>
+      <p>{tour.descriptions[walkthrough]}</p>
+      {walkthrough === 'screen-edge'
+        ? <div class="setup"><h3>{tour.setup}</h3><p>{tour.instructions}</p></div>
+        : <a class="page-link" href={pathFor(lang, 'docs/projects-and-models')}>{t.projectUsage.link}<ArrowRight size={18} /></a>}
+    </div>
+    <FeatureScene lang={lang} slug={walkthrough} />
+  </section>}
+  {slug === 'cost-analysis' && <ProjectUsageSection lang={lang} />}
+  {slug === 'session-analysis' && <section class="session-detail-section">
+    <div class="wrap tour-wrap">
+      <div class="section-heading">
+        <span class="kicker">{t.sessionDetail.eyebrow}</span>
+        <h2>{t.sessionDetail.title}</h2>
+        <p>{t.sessionDetail.body}</p>
+      </div>
+      <SessionDetailVisual lang={lang} />
+      <p class="visual-note">{t.sessionDetail.note}</p>
+    </div>
+  </section>}
+  <section class="related" data-tone="#fff">
+    <div class="tour-wrap">
+      <h2>{t.nav.features}</h2>
+      <div class="related-grid">
+        {related.map(item => <a href={item.href}>{item.label}<ArrowRight size={19} /></a>)}
+      </div>
+    </div>
+  </section>
+</div>
+<script>
+  import '../lib/tour';
+</script>

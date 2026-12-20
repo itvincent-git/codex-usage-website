@@ -1,7 +1,7 @@
 ---
 import type { FeatureSlug, Lang } from '../lib/site';
 import { featureVisualCopy } from '../lib/feature-visual-copy';
-interface Props { slug: FeatureSlug; lang: Lang; label: string }
+interface Props { slug: Exclude<FeatureSlug, 'quota-monitoring'>; lang: Lang; label: string }
 const { slug, lang, label } = Astro.props;
 const t = featureVisualCopy[lang];
 const bars = [34, 59, 47, 74, 51, 88, 66, 78, 54, 92, 69, 83];
@@ -21,7 +21,6 @@ const bars = [34, 59, 47, 74, 51, 88, 66, 78, 54, 92, 69, 83];
     <div class="demo-session-row"><div class="demo-session-identity"><strong>{t.tasks[1]}</strong><span>{t.projects[1]} · {t.sampleModel}</span><small>08:15</small></div><div class="demo-session-tokens"><span>{t.total}</span><strong>902.5K</strong><small>{t.input} 899K · {t.cached} 852.9K · {t.output} 3.5K</small><i></i></div><div class="demo-session-quota"><span>{t.shortFiveHour} <b>{t.used[1]}</b></span><span>{t.shortWeekly} <b>{t.used[2]}</b></span></div></div>
     <div class="demo-session-row"><div class="demo-session-identity"><strong>{t.tasks[2]}</strong><span>{t.projects[2]} · {t.sampleModel}</span><small>07:30</small></div><div class="demo-session-tokens"><span>{t.total}</span><strong>454.2K</strong><small>{t.input} 450.2K · {t.cached} 401.9K · {t.output} 4K</small><i></i></div><div class="demo-session-quota"><span>{t.shortFiveHour} <b>{t.used[2]}</b></span><span>{t.shortWeekly} <b>{t.used[3]}</b></span></div></div>
   </div>}
-  {slug === 'quota-monitoring' && <div class="demo-quota"><div><span>{t.fiveHour}</span><strong>74% <small>{t.remaining}</small></strong><b></b><small>{t.resets[0]}</small></div><div><span>{t.weekly}</span><strong>48% <small>{t.remaining}</small></strong><b></b><small>{t.resets[1]}</small></div></div>}
-  {slug === 'cost-analysis' && <div class="demo-cost"><div class="demo-cost-head"><span>{t.projectUsage}</span><span>{t.cost}</span></div><div><span>{t.projects[0]}</span><b style="width:81%"></b><strong>$12.40</strong></div><div><span>{t.projects[1]}</span><b style="width:58%"></b><strong>$8.60</strong></div><div><span>{t.projects[2]}</span><b style="width:25%"></b><strong>$3.80</strong></div><small>{t.pricing}</small></div>}
+  {slug === 'cost-analysis' && <div class="demo-cost"><div class="demo-cost-head"><span>{t.projectUsage}</span><span>{t.cost}</span></div><div><span>{t.projects[0]}</span><b style="width:100%"></b><strong>$12.40</strong></div><div><span>{t.projects[1]}</span><b style="width:69.35%"></b><strong>$8.60</strong></div><div><span>{t.projects[2]}</span><b style="width:30.65%"></b><strong>$3.80</strong></div><small>{t.pricing}</small></div>}
   {slug === 'account-management' && <img src="/images/accounts.webp" alt="" width="1930" height="815" loading="lazy" decoding="async" />}
 </div>

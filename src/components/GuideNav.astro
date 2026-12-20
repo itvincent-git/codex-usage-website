@@ -1,0 +1,39 @@
+---
+import { ChevronDown } from 'lucide-react';
+import { copy, docSlugs, pathFor, type DocSlug, type Lang } from '../lib/site';
+import GuideIcon from './GuideIcon.astro';
+
+interface Props { lang: Lang; current: DocSlug }
+const { lang, current } = Astro.props;
+const t = copy[lang].docs;
+---
+<aside class="docs-sidebar">
+  <h2><a href={pathFor(lang, 'docs')}>{t.all}</a></h2>
+  <details class="docs-mobile-nav">
+    <summary>{t.all}<strong>{t.names[current]}</strong><ChevronDown size={18} /></summary>
+  </details>
+  <nav aria-label={t.all}>
+    {docSlugs.map(slug =>
+      <a href={pathFor(lang, 'docs/' + slug)} aria-current={slug === current ? 'page' : undefined}>
+        <GuideIcon slug={slug} size={17} />{t.names[slug]}
+      </a>
+    )}
+  </nav>
+</aside>
+<script>
+  // Mark the last heading that has passed the top of the reading area.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.doc-toc a')];
+  const headings = [...document.querySelectorAll<HTMLElement>('.prose h2')];
+  let current = -1;
+  function markSection() {
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const index = atEnd ? headings.length - 1 : headings.findLastIndex(heading => heading.getBoundingClientRect().top <= 64);
+    if (index === current) return;
+    links[current]?.removeAttribute('aria-current');
+    links[index]?.setAttribute('aria-current', 'location');
+    current = index;
+  }
+  window.addEventListener('scroll', markSection, { passive:true });
+  window.addEventListener('resize', markSection);
+  markSection();
+</script>

@@ -27,11 +27,11 @@ const trendPath = (values: number[]) => {
       <div class="project-usage-sort"><span>{t.sort}</span><span class="project-usage-control">{t.total}<span aria-hidden="true">↓</span></span></div>
     </div>
     <div class="project-usage-columns" aria-hidden="true"><span>{t.directory}</span><span>{t.trend}</span><span>{t.breakdown}</span></div>
-    {projects.map((project, index) => <div class="project-usage-row">
+    {projects.map((project, index) => <div class="project-usage-row" data-motion>
       <div class="project-usage-identity"><strong>{project.name}</strong><span class="project-usage-example">{t.example}</span><code>~/projects/{project.name}</code></div>
       <div class="project-usage-trend">
         <div class="project-usage-chart-key"><span><i class="project-cached"></i>{t.total}</span><span><i class="project-output"></i>{t.cost}</span></div>
-        <div class="project-usage-chart"><div class="project-usage-bars" aria-hidden="true">{project.bars.map((height) => <i style={`height:${height}%`}></i>)}</div><svg viewBox="0 0 336 100" preserveAspectRatio="none" aria-hidden="true"><path d={trendPath(project.costTrend)} /></svg></div>
+        <div class="project-usage-chart"><div class="project-usage-bars" aria-hidden="true">{project.bars.map((height) => <i style={`height:${height}%`}></i>)}</div><svg viewBox="0 0 336 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d={trendPath(project.costTrend)} /></svg></div>
         <div class="project-usage-dates">{t.dates.map((date) => <span>{date}</span>)}</div>
       </div>
       <div class="project-usage-metrics">

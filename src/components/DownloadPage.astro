@@ -1,0 +1,48 @@
+---
+import { ArrowUpRight, ArrowRight, Download, Laptop, Monitor, CircleCheck, ShieldCheck } from 'lucide-react';
+import { copy, downloads, pathFor, releases, type Lang } from '../lib/site';
+import Ribbon from './Ribbon.astro';
+import '../styles/pages.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { download: d, nav, common } = copy[lang];
+---
+<div class="installer">
+  <Ribbon />
+  <header class="inner-heading">
+    <img class="app-mark" src="/favicon.png" alt="" width="100" height="100" />
+    <h1>{d.title}</h1>
+    <p>{d.lead}</p>
+  </header>
+  <div class="platforms">
+    <section class="download-card">
+      <div class="platform"><Monitor size={32} /><h2>{d.windows}</h2><small>.exe</small></div>
+      <div class="download-options">
+        <a class="button button-primary" href={downloads.windows}><Download size={18} />{nav.download} Windows</a>
+      </div>
+      <p>{d.windowsNote}</p>
+    </section>
+    <section class="download-card">
+      <div class="platform"><Laptop size={32} /><h2>{d.mac}</h2><small>.dmg</small></div>
+      <div class="download-options">
+        <a class="button button-primary" href={downloads.arm}><Download size={18} />{d.arm}</a>
+        <a class="button button-secondary" href={downloads.intel}><Download size={18} />{d.intel}</a>
+      </div>
+      <p>{d.macNote}</p>
+      <p>{d.chipHelp}</p>
+    </section>
+  </div>
+  <div class="download-notes">
+    <section>
+      <h3><CircleCheck size={21} />{d.requirements}</h3>
+      <p>{d.requireBody}</p>
+      <a class="page-link" href={pathFor(lang, 'docs/getting-started')}>{common.learn}<ArrowRight size={17} /></a>
+    </section>
+    <section>
+      <h3><ShieldCheck size={21} />{d.firstLaunch}</h3>
+      <p>{d.firstLaunchBody}</p>
+    </section>
+  </div>
+  <a class="page-link" href={releases}>{d.releases}<ArrowUpRight size={17} /></a>
+</div>

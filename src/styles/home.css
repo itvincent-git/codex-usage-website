@@ -288,7 +288,6 @@
 }
 
 /* Both columns in each priority group share title, description and illustration rows. */
-.home-nav .feature-nav-popover { left:50%; translate:-50% 0; width: min(310px, 44vw); max-height:calc(100dvh - 95px); overflow:auto; }
 .feature-pair {
   padding:clamp(65px,8vw,120px) 0;
   display:grid;

@@ -1,0 +1,17 @@
+---
+import {
+  Rocket, ChartColumn, Gauge, Users, Folders, MessagesSquare, RotateCcw,
+  FileDown, ShieldCheck, Monitor, SlidersHorizontal, Wrench,
+} from 'lucide-react';
+import type { DocSlug } from '../lib/site';
+
+interface Props { slug: DocSlug; size: number }
+const icons = {
+  'getting-started': Rocket, dashboard: ChartColumn, quota: Gauge, accounts: Users,
+  'projects-and-models': Folders, sessions: MessagesSquare, resets: RotateCcw,
+  export: FileDown, privacy: ShieldCheck, 'windows-wsl': Monitor,
+  'advanced-settings': SlidersHorizontal, troubleshooting: Wrench,
+};
+const Icon = icons[Astro.props.slug];
+---
+<Icon size={Astro.props.size} strokeWidth={1.8} aria-hidden="true" />

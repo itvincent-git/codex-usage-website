@@ -1,6 +1,7 @@
 ---
 import HeaderControls from '../components/HeaderControls';
-import { copy, equivalents, featureSlugs, pathFor, repo, site, type Lang } from '../lib/site';
+import { copy, equivalents, pathFor, repo, site, type Lang } from '../lib/site';
+import { detailLinks } from '../lib/detail-links';
 import '../styles/global.css';
 import '../styles/visuals.css';
 
@@ -9,7 +10,7 @@ const { lang, section = '', title, description, image = '/og.png', schema, noind
 const t = copy[lang];
 const reading = section.startsWith('docs');
 const canonical = `${site}${pathFor(lang, section)}`;
-const featureLinks = Astro.props.featureLinks ?? featureSlugs.map((slug) => ({ label: t.features[slug].name, href: pathFor(lang, slug) }));
+const featureLinks = Astro.props.featureLinks ?? detailLinks(lang);
 const navLinks = [
   { label: t.nav.features, href: `${pathFor(lang)}#features` },
   { label: t.nav.docs, href: pathFor(lang, 'docs') },
@@ -59,14 +60,14 @@ const jsonLd = schema ?? { '@context': 'https://schema.org', '@type': 'WebPage',
         <div class="header-inner flex h-[84px] items-center justify-between gap-7 max-[700px]:h-[70px] wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))]">
           <a class="brand inline-flex items-center gap-2 whitespace-nowrap text-[17px] font-semibold tracking-[-.02em]" href={pathFor(lang)} aria-label={`Codex Usage Desktop — ${t.common.home}`}><img src="/favicon.png" alt="" width="34" height="34" /> <span>Codex Usage<span class="brand-suffix"> Desktop</span></span></a>
           <nav class="desktop-nav ml-auto flex items-center gap-[37px] text-sm font-semibold text-[#646a75] [&_a:hover]:text-[#8468c5] max-[900px]:gap-4 max-[700px]:hidden dark:text-[#bec0ca]" aria-label="Primary">
-            <div class:list={['feature-nav', { 'home-nav': Astro.props.featureLinks }]}>
+            <div class="feature-nav">
               <a href={`${pathFor(lang)}#features`}>{t.nav.features}</a>
               <details class="feature-disclosure">
                 <summary aria-label={t.nav.features} aria-controls="feature-links"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
-                <div id="feature-links" class="feature-nav-popover">{featureLinks.map((item) => <a href={item.href}>{item.label}</a>)}</div>
+                <div id="feature-links" class="feature-nav-popover">{featureLinks.map((item) => <a href={item.href} aria-current={item.href === pathFor(lang, section) ? 'page' : undefined}>{item.label}</a>)}</div>
               </details>
             </div>
-            <a href={pathFor(lang, 'docs')}>{t.nav.docs}</a>
+            <a href={pathFor(lang, 'docs')} aria-current={reading ? 'location' : undefined}>{t.nav.docs}</a>
             <a href={repo} target="_blank" rel="noopener noreferrer">{t.nav.github}</a>
           </nav>
           <div class="header-actions flex items-center gap-4 max-[700px]:gap-[3px]">
@@ -79,7 +80,7 @@ const jsonLd = schema ?? { '@context': 'https://schema.org', '@type': 'WebPage',
       <footer class="site-footer bg-[#f5f6fc] pt-[70px] text-ink dark:bg-[#242632] dark:text-[#e5e5ed] max-[700px]:pt-[55px]">
         <div class="wrap mx-auto w-[min(1180px,calc(100%-48px))] max-[700px]:w-[min(560px,calc(100%-32px))] footer-grid grid grid-cols-[2fr_repeat(3,1fr)] gap-[35px] max-[900px]:grid-cols-2">
           <div><a class="brand inline-flex items-center gap-2 whitespace-nowrap text-[17px] font-semibold tracking-[-.02em]" href={pathFor(lang)}><img src="/favicon.png" alt="" width="32" height="32" /> <span>Codex Usage<span class="brand-suffix"> Desktop</span></span></a><p>{t.common.built}</p></div>
-          <div><strong>{t.nav.features}</strong>{featureLinks.map((item) => <a href={item.href}>{item.label}</a>)}</div>
+          <div><strong>{t.nav.features}</strong>{featureLinks.map((item) => <a href={item.href} aria-current={item.href === pathFor(lang, section) ? 'page' : undefined}>{item.label}</a>)}</div>
           <div><strong>{t.nav.docs}</strong><a href={pathFor(lang, 'docs')}>{t.docs.all}</a><a href={pathFor(lang, 'docs/getting-started')}>{t.docs.names['getting-started']}</a><a href={pathFor(lang, 'docs/privacy')}>{t.docs.names.privacy}</a></div>
           <div><strong>{t.common.get}</strong><a href={pathFor(lang, 'download')}>{t.nav.download}</a><a href={repo}>{t.nav.github}</a><a href={`${repo}/issues`}>Issues</a></div>
         </div>
@@ -101,7 +102,7 @@ const jsonLd = schema ?? { '@context': 'https://schema.org', '@type': 'WebPage',
         nav.addEventListener('focusout', (event) => {
           if (!nav.contains(event.relatedTarget as Node | null)) close();
         });
-        nav.querySelector('.home-nav .feature-nav-popover')?.addEventListener('click', close);
+        nav.querySelector('.feature-nav-popover')?.addEventListener('click', close);
         document.addEventListener('pointerdown', (event) => {
           if (!nav.contains(event.target as Node)) close();
         });

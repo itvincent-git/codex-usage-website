@@ -73,6 +73,29 @@ async (page) => {
 
   for (const [prefix, closeLabel, skipLabel] of locales) {
     await page.setViewportSize({ width: 1440, height: 1000 });
+    await go(prefix, 'docs/');
+    const search = page.locator('.guide-search input');
+    const title = await page.locator('.doc-card strong').first().textContent();
+    await search.fill(title);
+    assert(await page.locator('.doc-card').first().isVisible(), 'Guide title search: ' + prefix);
+    assert(await page.locator('.doc-card:visible').count() < 12, 'Guide filtering: ' + prefix);
+    await search.fill('no-such-guide-0123');
+    assert(await page.locator('.guide-empty').isVisible(), 'Guide empty state: ' + prefix);
+    await search.clear();
+    assert(await page.locator('.doc-card:visible').count() === 12, 'Reset guide search: ' + prefix);
+
+    await go(prefix, 'usage-tracking/#quota-consumption');
+    assert(await page.locator('#quota-overview .quota-entry').count() === 3, 'Quota walkthrough: ' + prefix);
+    await page.locator('input[value="session"]').click();
+    assert(await page.locator('#quota-session').isVisible(), 'Session quota walkthrough: ' + prefix);
+    await go(prefix, 'quota-monitoring/#screen-edge');
+    await page.locator('#screen-edge .scene.playing').waitFor();
+    assert(await page.locator('.edge-panel').isVisible(), 'Screen Edge illustration: ' + prefix);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await go(prefix, 'docs/quota/');
+    await page.locator('.docs-mobile-nav summary').click();
+    assert(await page.locator('.docs-sidebar nav a[aria-current]').isVisible(), 'Guide selector: ' + prefix);
+    await page.setViewportSize({ width: 1440, height: 1000 });
     await go(prefix, 'docs/quota/');
     await page.locator('.language-trigger').click();
     for (const [target] of locales) {
@@ -239,12 +262,17 @@ async (page) => {
     assert(await fallback.locator('#screen-edge details p').isVisible(), 'Screen Edge setup instructions');
     assert(await fallback.locator('[data-primary-download]').first().getAttribute('href') === `${prefix}/download/`, 'No-JS download fallback');
   }
+  await fallback.goto(origin + '/docs/', { waitUntil: 'domcontentloaded' });
+  assert(!await fallback.locator('.guide-search').isVisible(), 'No-JS search fallback');
+  assert(await fallback.locator('.doc-card:visible').count() === 12, 'No-JS guide list');
   await noJS.close();
+
   // Check every language at the shared layout breakpoints.
+  const sections = ['', 'download/', 'docs/', 'docs/getting-started/', 'session-analysis/', 'cost-analysis/', 'usage-tracking/', 'quota-monitoring/', 'account-management/'];
   for (const [prefix] of locales) {
     for (const width of [375, 700, 701, 768, 900, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      for (const section of ['', 'download/', 'docs/', 'docs/getting-started/', 'session-analysis/', 'cost-analysis/']) {
+      for (const section of sections) {
         await go(prefix, section);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Horizontal overflow: ${prefix}/${section} at ${width}`);
         assert(await page.locator('.site-header').evaluate((header) => [...header.querySelectorAll('a, button, summary')].every((el) => {
@@ -255,5 +283,5 @@ async (page) => {
     }
   }
 
-  return { passed: `${locales.length * 6 * 6} layouts; six-language switching, contrast, skip links and mobile dialogs; desktop disclosure; scroll animations and reduced motion; Windows and Mac downloads; no-JS navigation`, ratios };
+  return { passed: `${locales.length * 6 * sections.length} layouts; six-language switching, contrast, skip links and mobile dialogs; desktop disclosure; scroll animations and reduced motion; Windows and Mac downloads; no-JS navigation`, ratios };
 }

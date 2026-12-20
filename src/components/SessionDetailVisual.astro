@@ -19,7 +19,7 @@ const events = [
       <div class="session-detail-demo-quota"><span>{t.fiveHour}<strong>≈ 4%</strong><small>{t.estimated}</small></span><span>{t.weekly}<strong>&lt;1%</strong><small>{t.estimated}</small></span></div>
     </div>
     <h4>{t.timeline}</h4>
-    <div class="session-detail-demo-events">
+    <div class="session-detail-demo-events" data-motion>
       {events.map((event, index) => <div class="session-detail-demo-event"><span class="session-detail-demo-marker" aria-hidden="true"></span><div class="session-detail-demo-event-body"><div class="session-detail-demo-event-head"><strong>{t.events[index]}</strong><span><b>{event.total}</b> <em>({event.added})</em> tokens</span></div><p>{t.input} {event.input} · {t.cached} {event.cached} · {t.output} {event.output}</p></div></div>)}
     </div>
   </div>
