@@ -191,6 +191,26 @@ async (page) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   assert(await page.locator('html').evaluate((el) => getComputedStyle(el).scrollBehavior) === 'smooth', 'Normal smooth scrolling changed');
 
+  for (const [width, height] of [[1366, 768], [390, 844], [667, 320]]) {
+    await page.setViewportSize({ width, height });
+    await go('/zh');
+    const watch = page.locator('.intro-link');
+    const player = page.locator('#app-intro video');
+    assert(await player.evaluate(v => !v.currentSrc && !v.hasAttribute('src')), 'Video loaded before activation');
+    await watch.press('Enter');
+    await page.waitForFunction(() => document.querySelector('#app-intro video').currentTime > 0);
+    assert(await player.evaluate(v => v.duration === 30 && v.controls && v.playsInline), 'Intro playback');
+    const box = await page.locator('#app-intro').boundingBox();
+    assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, 'Intro clipped');
+    if (width === 1366) await page.keyboard.press('Escape');
+    else if (width === 390) await page.locator('#app-intro button').click();
+    else await page.mouse.click(4, 4);
+    await page.locator('#app-intro').waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => !document.querySelector('#app-intro video').hasAttribute('src'));
+    assert(await player.evaluate(v => v.paused), 'Intro still playing after close');
+    assert(await watch.evaluate(el => el === document.activeElement), 'Lost intro trigger focus');
+  }
+
   const browser = page.context().browser();
   const windows = await browser.newContext({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', viewport: { width: 390, height: 844 } });
   const windowsPage = await windows.newPage();
@@ -262,6 +282,7 @@ async (page) => {
     await fallback.locator(`.fallback-language a[href="${target}/docs/quota/"]`).click();
     assert(fallback.url().slice(origin.length) === `${target}/docs/quota/`, 'No-JS language navigation');
     await fallback.goto(`${origin}${prefix}/`, { waitUntil: 'domcontentloaded' });
+    assert(await fallback.locator('.intro-link[href$=".mp4"]').isVisible(), 'Missing no-JS intro link');
     assert(await fallback.locator('.stage-head strong').textContent() === '42.6M', 'Missing no-JS token total');
     const features = await fallback.locator('[data-feature]').evaluateAll(els => els.map(el => el.id));
     assert(features.join() === priority.join(), 'Feature order: ' + prefix);

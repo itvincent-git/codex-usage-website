@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PrimaryDownload from './PrimaryDownload.astro';
+import IntroVideo from './IntroVideo.astro';
 import { detailStories, featurePairs, homeFeatures, homeOrder } from '../lib/home-features';
 import { featurePath } from '../lib/detail-links';
 import Ribbon from './Ribbon.astro';
 import UsageStage from './UsageStage.astro';
 import FeatureScene from './FeatureScene.astro';
-import { ArrowDown, ArrowRight, ChevronDown, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ChevronDown, ShieldCheck } from 'lucide-react';
 import '../styles/home.css';
 import { copy, pathFor, repo, site, type Lang } from '../lib/site';
 interface Props { lang: Lang }
@@ -26,13 +27,13 @@ const softwareSchema = { '@context': 'https://schema.org', '@type': 'SoftwareApp
           <p>{t.home.lead}</p>
           <div class="hero-actions">
             <PrimaryDownload lang={lang} label={t.home.cta} />
-            <a class="button explore" href="#features">{t.home.secondary}<ArrowDown size={18}/></a>
+            <IntroVideo lang={lang}/>
           </div>
           <div class="hero-proof"><ShieldCheck size={16}/>{t.common.built}<i></i>{t.home.proof[2]}</div>
         </div>
         <UsageStage lang={lang}/>
       </div>
-      <a class="down" href="#features" aria-label={t.home.secondary}><ChevronDown size={28}/></a>
+      <a class="down" href="#features">{t.home.secondary}<ChevronDown size={22} aria-hidden="true"/></a>
     </section>
 
     {featurePairs.map(({ tone, items }, index) => (
