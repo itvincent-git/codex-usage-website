@@ -194,21 +194,22 @@ async (page) => {
   for (const [width, height] of [[1366, 768], [390, 844], [667, 320]]) {
     await page.setViewportSize({ width, height });
     await go('/zh');
-    const watch = page.locator('.intro-link');
+    const watch = page.locator('#app-intro button');
     const player = page.locator('#app-intro video');
-    assert(await player.evaluate(v => !v.currentSrc && !v.hasAttribute('src')), 'Video loaded before activation');
-    await watch.press('Enter');
+    await player.evaluate(v => v.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    assert(await player.evaluate(v => v.poster && v.paused && v.readyState === 0), 'Missing poster or early playback');
+    const before = await player.boundingBox();
+    const home = page.url();
+    if (width === 1366) await watch.press('Enter');
+    else await watch.click();
     await page.waitForFunction(() => document.querySelector('#app-intro video').currentTime > 0);
-    assert(await player.evaluate(v => v.duration === 30 && v.controls && v.playsInline), 'Intro playback');
-    const box = await page.locator('#app-intro').boundingBox();
-    assert(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, 'Intro clipped');
-    if (width === 1366) await page.keyboard.press('Escape');
-    else if (width === 390) await page.locator('#app-intro button').click();
-    else await page.mouse.click(4, 4);
-    await page.locator('#app-intro').waitFor({ state: 'hidden' });
-    await page.waitForFunction(() => !document.querySelector('#app-intro video').hasAttribute('src'));
-    assert(await player.evaluate(v => v.paused), 'Intro still playing after close');
-    assert(await watch.evaluate(el => el === document.activeElement), 'Lost intro trigger focus');
+    assert(await player.evaluate(v => v.duration === 30 && v.controls && v.playsInline && !v.closest('dialog, a')), 'Inline intro playback');
+    const box = await player.boundingBox();
+    assert(page.url() === home && box.x === before.x && box.y === before.y && box.width === before.width && box.height === before.height, 'Intro moved on play');
+    const header = await page.locator('.site-header').boundingBox();
+    assert(box.x >= 0 && box.x + box.width <= width && box.y >= header.height &&
+      box.y + box.height <= height && !await watch.isVisible(), 'Intro clipped or obscured');
+    await player.evaluate(v => v.pause());
   }
 
   const browser = page.context().browser();
@@ -282,7 +283,7 @@ async (page) => {
     await fallback.locator(`.fallback-language a[href="${target}/docs/quota/"]`).click();
     assert(fallback.url().slice(origin.length) === `${target}/docs/quota/`, 'No-JS language navigation');
     await fallback.goto(`${origin}${prefix}/`, { waitUntil: 'domcontentloaded' });
-    assert(await fallback.locator('.intro-link[href$=".mp4"]').isVisible(), 'Missing no-JS intro link');
+    assert(await fallback.locator('#app-intro video[controls][playsinline][src$=".mp4"]').isVisible(), 'Missing native no-JS player');
     assert(await fallback.locator('.stage-head strong').textContent() === '42.6M', 'Missing no-JS token total');
     const features = await fallback.locator('[data-feature]').evaluateAll(els => els.map(el => el.id));
     assert(features.join() === priority.join(), 'Feature order: ' + prefix);

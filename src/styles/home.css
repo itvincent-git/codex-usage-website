@@ -25,7 +25,7 @@
   grid-template-columns: 45% 53%;
   justify-content: space-between;
   align-items: center;
-  min-height: clamp(620px,calc(100svh - 84px),850px);
+  min-height: clamp(580px, 74svh, 730px);
   padding: 62px 0 135px;
 }
 .hero-copy { position: relative; z-index: 2; }
@@ -45,12 +45,7 @@
 .hero-actions, .hero-proof, .story-copy a { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .hero-proof { gap: 7px; margin-top: 25px; font-size: 14px; color: var(--muted); font-weight: 510; }
 .hero-proof i { width: 3px; height: 3px; margin: 0 4px; border-radius: 50%; background: currentColor; }
-.down {
-  position: absolute; left: 50%; bottom: 12px; translate: -50%; padding: 11px;
-  display: flex; align-items: center; gap: 4px; white-space: nowrap;
-  font-size: 14px; font-weight: 550; color: #595579;
-}
-.down:hover { color: #6041db; }
+.explore { border: 1px solid #b0b4cd; background: #ffffff80; }
 :lang(zh) .hero h1, :lang(ja) .hero h1, :lang(ko) .hero h1 { letter-spacing: -.04em; line-height: 1.18; }
 :lang(de) .hero-actions .button, :lang(ja) .hero-actions .button { padding-inline: 16px; font-size: 15px; }
 
@@ -188,7 +183,6 @@
   .hero-copy > p { margin:23px auto 26px; max-width:28em; }
   .hero-actions,.hero-proof { justify-content:center; }
   .stage,.scene { width:min(95%,580px); }
-  .down { bottom:0; }
   .stage { margin-bottom:30px; }
   .story,.story:nth-child(even) { flex-direction:column; gap:48px; padding-block:80px; text-align:center; }
   .story-copy { width:min(100%,580px); }

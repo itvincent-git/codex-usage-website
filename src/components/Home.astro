@@ -7,7 +7,7 @@ import { featurePath } from '../lib/detail-links';
 import Ribbon from './Ribbon.astro';
 import UsageStage from './UsageStage.astro';
 import FeatureScene from './FeatureScene.astro';
-import { ArrowRight, ChevronDown, ShieldCheck } from 'lucide-react';
+import { ArrowDown, ArrowRight, ChevronDown, ShieldCheck } from 'lucide-react';
 import '../styles/home.css';
 import { copy, pathFor, repo, site, type Lang } from '../lib/site';
 interface Props { lang: Lang }
@@ -27,14 +27,15 @@ const softwareSchema = { '@context': 'https://schema.org', '@type': 'SoftwareApp
           <p>{t.home.lead}</p>
           <div class="hero-actions">
             <PrimaryDownload lang={lang} label={t.home.cta} />
-            <IntroVideo lang={lang}/>
+            <a class="button explore" href="#features">{t.home.secondary}<ArrowDown size={18} aria-hidden="true"/></a>
           </div>
           <div class="hero-proof"><ShieldCheck size={16}/>{t.common.built}<i></i>{t.home.proof[2]}</div>
         </div>
         <UsageStage lang={lang}/>
       </div>
-      <a class="down" href="#features">{t.home.secondary}<ChevronDown size={22} aria-hidden="true"/></a>
     </section>
+
+    <IntroVideo lang={lang}/>
 
     {featurePairs.map(({ tone, items }, index) => (
       <section id={index === 0 ? 'features' : undefined} class="feature-pair tour-wrap" data-tone={tone}>
