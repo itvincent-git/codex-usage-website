@@ -40,7 +40,7 @@ export default function HeaderControls({ languageLabel, menuLabel, closeMenuLabe
           <div className="mobile-panel-top flex shrink-0 items-center justify-between gap-3 font-bold [&_button]:border-0 [&_button]:bg-transparent"><Dialog.Title>Codex Usage Desktop</Dialog.Title><Dialog.Close className="mobile-close" aria-label={closeMenuLabel}><X size={22} aria-hidden="true" /></Dialog.Close></div>
           <div className="mobile-panel-scroll min-h-0 overflow-y-auto overscroll-contain">
             <nav aria-label={menuLabel}>{links.map((item) => <a onClick={() => setOpen(false)} key={item.href} href={item.href}>{item.label}</a>)}</nav>
-            <a className="button inline-flex min-h-13 items-center justify-center gap-4 rounded-2xl border border-surface-border bg-white px-6 text-[15px] font-bold transition-[transform,box-shadow] duration-200 motion-safe:hover:-translate-y-0.5 hover:shadow-[0_10px_28px_#463e6540] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[#8e6ed8] dark:border-night-border dark:bg-night-surface dark:text-[#f2eff8] button-primary !border-brand !bg-brand text-white shadow-[0_8px_20px_#6553a62b] dark:!border-brand dark:!bg-brand dark:text-white mobile-download mt-7 w-full" href={download.href}>{download.label}</a>
+            <a className="button button-primary mobile-download mt-7 w-full" href={download.href}>{download.label}</a>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

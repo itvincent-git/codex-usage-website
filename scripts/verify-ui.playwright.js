@@ -5,6 +5,8 @@ async (page) => {
   const origin = page.url().split('/').slice(0, 3).join('/');
   const assert = (condition, message) => { if (!condition) throw new Error(message); };
   assert(await page.evaluate(() => !document.querySelector('script[src*="/@vite/client"]')), 'Run against the production preview, not the development server');
+  // Keep local regression runs out of analytics.
+  await page.route('https://www.googletagmanager.com/**', route => route.fulfill({ body: '' }));
   const locales = [
     ['', 'Close menu', 'Skip to main content'],
     ['/zh', '关闭菜单', '跳到主要内容'],
@@ -102,8 +104,10 @@ async (page) => {
     for (const size of [{ width: 667, height: 320 }, { width: 375, height: 812 }]) {
       await page.setViewportSize(size);
       await go(prefix);
-      assert(await page.locator('.hero .demo-chart').isHidden(), 'Mobile hero did not prioritize key metrics');
-      assert(await page.locator('.hero .demo-summary > em').evaluate((el) => parseFloat(getComputedStyle(el).fontSize)) >= 16, 'Mobile token total is too small');
+      for (const selector of ['.stage-head strong', '.stage-quota strong', '.stage-sessions strong']) {
+        const metric = page.locator(selector);
+        assert(await metric.isVisible() && await metric.evaluate(el => parseFloat(getComputedStyle(el).fontSize)) >= 16, `Mobile metric: ${selector}`);
+      }
       for (const selector of ['.language-trigger', '.mobile-trigger']) {
         const box = await page.locator(selector).boundingBox();
         assert(box.width >= 44 && box.height >= 44, `${selector} touch target`);
@@ -117,14 +121,26 @@ async (page) => {
       const downloadBox = await page.locator('.mobile-download').boundingBox();
       assert(downloadBox.y >= 0 && downloadBox.y + downloadBox.height <= size.height, 'Download is clipped after focus scroll');
       await page.keyboard.press('Escape');
-      assert(await page.locator('.mobile-panel').count() === 0, 'Mobile Escape did not close');
+      await page.locator('.mobile-panel').waitFor({ state: 'detached' });
+      // Radix restores focus after unmounting the dialog.
+      await page.locator('.mobile-trigger:focus').waitFor({ timeout: 2000 });
       assert(await page.locator('.mobile-trigger').evaluate((el) => el === document.activeElement), 'Mobile focus did not return');
     }
   }
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await go();
+  await page.locator('.stage.playing').waitFor();
+  assert(await page.locator('.stage-window').evaluate(el => el.getAnimations().length > 0), 'Missing window entrance');
+  const dials = page.locator('.gauges');
+  await dials.evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await page.locator('.scene.playing[data-counted] .gauges').waitFor();
+  assert((await dials.locator('strong').allTextContents()).join() === '74%,48%', 'Ring counters did not finish');
+  assert(await page.locator('.tour').evaluate(el => el.style.getPropertyValue('--tone') === el.querySelector('.gauges').closest('section').dataset.tone), 'Scroll did not update background');
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('.tour:not(.animated)').waitFor();
+  assert(await page.locator('.tour').evaluate(el => el.getAnimations({ subtree: true }).length === 0), 'Motion still running');
+  assert(await page.locator('.stage-head strong').textContent() === '42.6M', 'Static chart lost its total');
   assert(await page.locator('html').evaluate((el) => getComputedStyle(el).scrollBehavior) === 'auto', 'Reduced-motion scroll');
   for (const selector of ['.hero-actions .button', '.feature-card']) {
     const el = page.locator(selector).first();
@@ -136,6 +152,11 @@ async (page) => {
   assert(await page.locator('html').evaluate((el) => getComputedStyle(el).scrollBehavior) === 'smooth', 'Normal smooth scrolling changed');
 
   const browser = page.context().browser();
+  const windows = await browser.newContext({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', viewport: { width: 390, height: 844 } });
+  const windowsPage = await windows.newPage();
+  await windowsPage.goto(origin, { waitUntil: 'domcontentloaded' });
+  await windowsPage.locator('.hero [data-primary-download][href$="windows-x64-setup.exe"]').waitFor();
+  await windows.close();
   const mac = await browser.newContext({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0 Safari/537.36', viewport: { width: 1440, height: 1000 } });
   const macPage = await mac.newPage();
   for (const section of ['', 'session-analysis/']) {
@@ -182,6 +203,8 @@ async (page) => {
     await fallback.locator(`.fallback-language a[href="${target}/docs/quota/"]`).click();
     assert(fallback.url().slice(origin.length) === `${target}/docs/quota/`, 'No-JS language navigation');
     await fallback.goto(`${origin}${prefix}/`, { waitUntil: 'domcontentloaded' });
+    assert(await fallback.locator('.stage-head strong').textContent() === '42.6M', 'Missing no-JS token total');
+    assert(await fallback.locator('.story a').count() === 6, 'Missing feature or privacy link');
     assert(await fallback.locator('[data-primary-download]').first().getAttribute('href') === `${prefix}/download/`, 'No-JS download fallback');
   }
   await noJS.close();
@@ -200,5 +223,5 @@ async (page) => {
     }
   }
 
-  return { passed: `${locales.length * 6 * 6} layouts; six-language switching, contrast, skip links and mobile dialogs; desktop disclosure; reduced motion; Mac downloads; no-JS navigation`, ratios };
+  return { passed: `${locales.length * 6 * 6} layouts; six-language switching, contrast, skip links and mobile dialogs; desktop disclosure; scroll animations and reduced motion; Windows and Mac downloads; no-JS navigation`, ratios };
 }

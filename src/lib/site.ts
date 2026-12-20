@@ -25,7 +25,7 @@ type FeatureCopy = {
 };
 type Copy = {
   locale: string; name: string; nav: { features: string; download: string; docs: string; github: string; menu: string; closeMenu: string; skipContent: string; language: string };
-  home: { eyebrow: string; title: string; lead: string; cta: string; secondary: string; proof: string[]; sectionTitle: string; sectionLead: string; visualNote: string; workflowEyebrow: string; workflowTitle: string; workflowLead: string; workflow: { title: string; body: string }[]; privacyTitle: string; privacyBody: string; privacyLink: string; closing: string };
+  home: { headline: [string, string]; title: string; lead: string; cta: string; secondary: string; proof: string[]; sectionTitle: string; sectionLead: string; visualNote: string; workflowEyebrow: string; workflowTitle: string; workflowLead: string; workflow: { title: string; body: string }[]; privacyTitle: string; privacyBody: string; privacyLink: string; closing: string };
   download: { title: string; lead: string; windows: string; windowsNote: string; mac: string; macNote: string; chipHelp: string; arm: string; intel: string; requirements: string; requireBody: string; firstLaunch: string; firstLaunchBody: string; releases: string; auto: string };
   features: Record<FeatureSlug, FeatureCopy>;
   projectUsage: { eyebrow: string; title: string; body: string; points: [string, string, string]; link: string; imageAlt: string; heading: string; range: string; sort: string; total: string; directory: string; trend: string; breakdown: string; uncached: string; cached: string; output: string; cost: string; highest: string; levels: [string, string, string]; example: string; dates: [string, string, string]; note: string };
@@ -47,10 +47,10 @@ export const copy: Record<Lang, Copy> = {
     },
     locale: 'en', name: 'English', nav: { features: 'Features', download: 'Download', docs: 'Docs', github: 'GitHub', menu: 'Open menu', closeMenu: 'Close menu', skipContent: 'Skip to main content', language: 'Language' },
     home: {
-      eyebrow: 'A clearer view of your Codex work',
+      headline: ['Track usage.', 'Stay ahead.'],
       title: 'Know where your Codex tokens go.',
-      lead: 'Track usage, watch your limits, and understand every session from one private desktop app. Your Codex session logs stay on your computer.',
-      cta: 'Download free', secondary: 'Explore the dashboard',
+      lead: 'See your Codex token usage, remaining limits, and estimated costs in one private desktop app.',
+      cta: 'Download free', secondary: 'Explore features',
       proof: ['Local-first by design', 'No API key required', 'macOS and Windows'],
       sectionTitle: 'The whole picture, at a glance.', sectionLead: 'From a quick quota check to the details behind a long session, get answers without digging through logs.',
       visualNote: 'Visuals use illustrative sample data.', workflowEyebrow: 'A simple flow', workflowTitle: 'From a quick check to a clear answer.', workflowLead: 'Open the app when you need context, or keep your limits visible while you work.', workflow: [{ title: 'Check your headroom', body: 'See remaining limits and reset times in the dashboard or menu bar.' }, { title: 'Find the source', body: 'Compare trends, projects and models to spot what changed.' }, { title: 'Review or export', body: 'Follow a session timeline or export the selected range.' }],
@@ -73,9 +73,9 @@ export const copy: Record<Lang, Copy> = {
     locale: 'ko', name: '한국어',
     nav: { features: '기능', download: '다운로드', docs: '문서', github: 'GitHub', menu: '메뉴 열기', closeMenu: '메뉴 닫기', skipContent: '본문으로 바로가기', language: '언어' },
     home: {
-      eyebrow: 'Codex 사용 내역을 더 명확하게', title: 'Codex 토큰이 어디에 쓰이는지 확인하세요.',
-      lead: '개인정보를 보호하는 데스크톱 앱 하나로 사용량과 한도를 확인하고 각 세션을 살펴보세요. Codex 세션 로그는 내 컴퓨터에 보관됩니다.',
-      cta: '무료 다운로드', secondary: '대시보드 살펴보기', proof: ['로컬 우선 설계', 'API 키 불필요', 'macOS 및 Windows 지원'],
+      headline: ['사용량 확인.', '한도 관리.'], title: 'Codex 토큰이 어디에 쓰이는지 확인하세요.',
+      lead: 'Codex 토큰 사용량, 남은 한도, 예상 비용을 데스크톱 앱 하나에서 확인하세요.',
+      cta: '무료 다운로드', secondary: '기능 둘러보기', proof: ['로컬 우선 설계', 'API 키 불필요', 'macOS 및 Windows 지원'],
       sectionTitle: '전체 사용 현황을 한눈에.', sectionLead: '남은 한도를 빠르게 확인하고 긴 세션의 세부 내역까지 살펴보세요. 로그를 직접 뒤질 필요가 없습니다.', visualNote: '차트에는 설명을 위한 예시 데이터가 사용됩니다.',
       workflowEyebrow: '간단한 사용 흐름', workflowTitle: '빠른 확인에서 명확한 답까지.', workflowLead: '상세 정보가 필요할 때 앱을 열거나, 작업 중에도 남은 한도를 표시해 두세요.',
       workflow: [{ title: '남은 한도 확인', body: '대시보드나 메뉴 막대에서 남은 한도와 초기화 시간을 확인하세요.' }, { title: '사용량의 원인 찾기', body: '추이, 프로젝트, 모델을 비교해 무엇이 달라졌는지 파악하세요.' }, { title: '검토 또는 내보내기', body: '세션 타임라인을 살펴보거나 선택한 기간을 내보내세요.' }],
@@ -98,9 +98,9 @@ export const copy: Record<Lang, Copy> = {
     locale: 'de', name: 'Deutsch',
     nav: { features: 'Funktionen', download: 'Download', docs: 'Dokumentation', github: 'GitHub', menu: 'Menü öffnen', closeMenu: 'Menü schließen', skipContent: 'Zum Hauptinhalt springen', language: 'Sprache' },
     home: {
-      eyebrow: 'Mehr Überblick über deine Arbeit mit Codex', title: 'Sieh, wohin deine Codex-Tokens fließen.',
-      lead: 'Verfolge deine Nutzung, behalte Limits im Blick und verstehe jede Sitzung in einer Desktop-App, die deine Privatsphäre schützt. Deine Codex-Sitzungsprotokolle bleiben auf deinem Computer.',
-      cta: 'Kostenlos herunterladen', secondary: 'Dashboard entdecken', proof: ['Lokale Datenverarbeitung', 'Kein API-Schlüssel nötig', 'macOS und Windows'],
+      headline: ['Verbrauch', 'im Blick.'], title: 'Sieh, wohin deine Codex-Tokens fließen.',
+      lead: 'Sieh deinen Codex-Tokenverbrauch, deine verbleibenden Limits und die geschätzten Kosten in einer Desktop-App.',
+      cta: 'Kostenlos herunterladen', secondary: 'Funktionen', proof: ['Lokale Datenverarbeitung', 'Kein API-Schlüssel nötig', 'macOS und Windows'],
       sectionTitle: 'Das Gesamtbild auf einen Blick.', sectionLead: 'Vom schnellen Blick auf das Kontingent bis zu den Details einer langen Sitzung: Finde Antworten, ohne Protokolle zu durchforsten.', visualNote: 'Die Darstellungen verwenden Beispieldaten.',
       workflowEyebrow: 'Ein einfacher Ablauf', workflowTitle: 'Vom kurzen Check zur klaren Antwort.', workflowLead: 'Öffne die App für Details oder behalte deine Limits während der Arbeit im Blick.',
       workflow: [{ title: 'Verfügbares Kontingent prüfen', body: 'Sieh verbleibende Limits und Rücksetzzeiten im Dashboard oder in der Menüleiste.' }, { title: 'Die Ursache finden', body: 'Vergleiche Trends, Projekte und Modelle, um Veränderungen zu erkennen.' }, { title: 'Prüfen oder exportieren', body: 'Verfolge den Sitzungsverlauf oder exportiere den gewählten Zeitraum.' }],
@@ -130,7 +130,7 @@ export const copy: Record<Lang, Copy> = {
       note: '图中使用虚构项目、目录与示例数据。成本依据可用模型价格估算。',
     },
     locale: 'zh-CN', name: '简体中文', nav: { features: '功能', download: '下载', docs: '文档', github: 'GitHub', menu: '打开菜单', closeMenu: '关闭菜单', skipContent: '跳到主要内容', language: '语言' },
-    home: { eyebrow: '更清楚地了解 Codex 使用情况', title: '每一个 Token，都心中有数。', lead: '在一款注重隐私的桌面应用中查看用量、监控额度并理解每段会话。Codex 会话日志留在你的电脑上。', cta: '免费下载', secondary: '探索看板', proof: ['本地优先', '无需 API Key', '支持 macOS 和 Windows'], sectionTitle: '从概览到细节，一目了然。', sectionLead: '快速查看剩余额度，也能深入长会话的细节，无需翻查日志。', visualNote: '页面图表均使用示意数据。', workflowEyebrow: '使用路径', workflowTitle: '从快速查看，到找到答案。', workflowLead: '工作时让额度常驻菜单栏，需要细节时再打开应用。', workflow: [{ title: '先看剩余额度', body: '在看板或菜单栏查看额度余额和重置时间。' }, { title: '找出用量来源', body: '对比趋势、项目和模型，定位变化。' }, { title: '回看或导出', body: '沿会话时间线复盘，或导出选定区间。' }], privacyTitle: '会话数据由你掌控。', privacyBody: '应用在本地读取会话日志，并把汇总数据存入本地 SQLite 缓存，不会上传会话日志。实时额度查询、可选的会话 credits 查询和更新检查需要联网。', privacyLink: '了解隐私机制', closing: '少一点猜测，多一点专注。' },
+    home: { headline: ['看清用量。', '掌握额度。'], title: '每一个 Token，都心中有数。', lead: '在一款桌面应用里查看 Codex 的 Token 用量、剩余额度和预估成本。会话日志留在本机。', cta: '免费下载', secondary: '探索功能', proof: ['本地优先', '无需 API Key', '支持 macOS 和 Windows'], sectionTitle: '从概览到细节，一目了然。', sectionLead: '快速查看剩余额度，也能深入长会话的细节，无需翻查日志。', visualNote: '页面图表均使用示意数据。', workflowEyebrow: '使用路径', workflowTitle: '从快速查看，到找到答案。', workflowLead: '工作时让额度常驻菜单栏，需要细节时再打开应用。', workflow: [{ title: '先看剩余额度', body: '在看板或菜单栏查看额度余额和重置时间。' }, { title: '找出用量来源', body: '对比趋势、项目和模型，定位变化。' }, { title: '回看或导出', body: '沿会话时间线复盘，或导出选定区间。' }], privacyTitle: '会话数据由你掌控。', privacyBody: '应用在本地读取会话日志，并把汇总数据存入本地 SQLite 缓存，不会上传会话日志。实时额度查询、可选的会话 credits 查询和更新检查需要联网。', privacyLink: '了解隐私机制', closing: '少一点猜测，多一点专注。' },
     download: { title: '下载 Codex Usage Desktop', lead: '免费开源。选择适合电脑的安装包，打开应用即可索引已有的 Codex 会话。', windows: 'Windows 10/11 x64', windowsNote: '按当前用户安装。安装包尚未进行 Authenticode 签名，SmartScreen 可能提示你确认文件来自 GitHub Release。', mac: 'macOS', macNote: '打开 DMG，将应用拖入“应用程序”。', chipHelp: '在苹果菜单 → 关于本机中，查看“芯片”（Apple 芯片）或“处理器”（Intel）。', arm: 'Apple 芯片', intel: 'Intel Mac', requirements: '使用前准备', requireBody: '先使用 Codex CLI，确保本地已有会话日志。实时额度需要本机 Codex CLI 已登录。', firstLaunch: 'macOS 首次启动', firstLaunchBody: '如果 Gatekeeper 阻止启动，可在“系统设置 → 隐私与安全性”中允许。应用不会绕过 Gatekeeper。', releases: '发行说明与全部资产', auto: '选择下载版本' },
     features: {
       'usage-tracking': { name: '用量追踪', eyebrow: '用量追踪', title: '看清每个 Token 的去向。', description: '把本地 Codex 会话日志变成清晰的输入、输出和缓存 Token 统计，并对比每日、每月趋势与缓存命中率。', points: ['每日与每月用量趋势', '输入、输出和缓存 Token 明细', '按项目、模型和会话深入查看'], imageAlt: '采用示意数据的 Codex Usage Desktop 看板' },
@@ -154,7 +154,7 @@ export const copy: Record<Lang, Copy> = {
       note: '圖中使用虛構專案、目錄與範例資料。成本依據可用模型價格估算。',
     },
     locale: 'zh-TW', name: '繁體中文', nav: { features: '功能', download: '下載', docs: '文件', github: 'GitHub', menu: '開啟選單', closeMenu: '關閉選單', skipContent: '跳至主要內容', language: '語言' },
-    home: { eyebrow: '更清楚地瞭解 Codex 使用情況', title: '每一個 Token，都心中有數。', lead: '在一款注重隱私的桌面應用程式中檢視用量、監控額度並理解每個工作階段。Codex 工作階段記錄留在你的電腦上。', cta: '免費下載', secondary: '探索儀表板', proof: ['本機優先', '無需 API Key', '支援 macOS 和 Windows'], sectionTitle: '從概覽到細節，一目瞭然。', sectionLead: '快速檢視剩餘額度，也能深入較長工作階段的細節，無需翻查記錄。', visualNote: '頁面圖表均使用示意資料。', workflowEyebrow: '使用路徑', workflowTitle: '從快速檢視，到找到答案。', workflowLead: '工作時讓額度常駐選單列，需要細節時再開啟應用程式。', workflow: [{ title: '先看剩餘額度', body: '在儀表板或選單列檢視額度餘額和重設時間。' }, { title: '找出用量來源', body: '對比趨勢、專案和模型，定位變化。' }, { title: '回看或匯出', body: '沿工作階段時間軸回顧，或匯出選定區間。' }], privacyTitle: '工作階段資料由你掌控。', privacyBody: '應用程式在本機讀取工作階段記錄，並把彙總資料存入本機 SQLite 快取，不會上傳工作階段記錄。即時額度查詢、選用的工作階段 credits 查詢及更新檢查需要網路連線。', privacyLink: '瞭解隱私機制', closing: '少一點猜測，多一點專注。' },
+    home: { headline: ['看清用量。', '掌握額度。'], title: '每一個 Token，都心中有數。', lead: '在一款桌面應用程式中查看 Codex 的 Token 用量、剩餘額度與預估費用。工作階段記錄留在本機。', cta: '免費下載', secondary: '探索功能', proof: ['本機優先', '無需 API Key', '支援 macOS 和 Windows'], sectionTitle: '從概覽到細節，一目瞭然。', sectionLead: '快速檢視剩餘額度，也能深入較長工作階段的細節，無需翻查記錄。', visualNote: '頁面圖表均使用示意資料。', workflowEyebrow: '使用路徑', workflowTitle: '從快速檢視，到找到答案。', workflowLead: '工作時讓額度常駐選單列，需要細節時再開啟應用程式。', workflow: [{ title: '先看剩餘額度', body: '在儀表板或選單列檢視額度餘額和重設時間。' }, { title: '找出用量來源', body: '對比趨勢、專案和模型，定位變化。' }, { title: '回看或匯出', body: '沿工作階段時間軸回顧，或匯出選定區間。' }], privacyTitle: '工作階段資料由你掌控。', privacyBody: '應用程式在本機讀取工作階段記錄，並把彙總資料存入本機 SQLite 快取，不會上傳工作階段記錄。即時額度查詢、選用的工作階段 credits 查詢及更新檢查需要網路連線。', privacyLink: '瞭解隱私機制', closing: '少一點猜測，多一點專注。' },
     download: { title: '下載 Codex Usage Desktop', lead: '免費開放原始碼。選擇適合電腦的安裝檔，開啟應用程式即可索引已有的 Codex 工作階段。', windows: 'Windows 10/11 x64', windowsNote: '按目前使用者安裝。安裝檔尚未進行 Authenticode 簽章，SmartScreen 可能提示你確認檔案來自 GitHub Release。', mac: 'macOS', macNote: '開啟 DMG，將應用程式拖入「應用程式」。', chipHelp: '在蘋果選單 → 關於這台 Mac 中，查看「晶片」（Apple 晶片）或「處理器」（Intel）。', arm: 'Apple 晶片', intel: 'Intel Mac', requirements: '使用前準備', requireBody: '先使用 Codex CLI，確保本機已有工作階段記錄。即時額度需要本機 Codex CLI 已登入。', firstLaunch: 'macOS 首次啟動', firstLaunchBody: '如果 Gatekeeper 阻止啟動，可在「系統設定 → 隱私與安全性」中允許。應用程式不會繞過 Gatekeeper。', releases: '版本說明與所有下載檔案', auto: '選擇下載版本' },
     features: {
       'usage-tracking': { name: '用量追蹤', eyebrow: '用量追蹤', title: '看清每個 Token 的去向。', description: '把本機 Codex 工作階段記錄變成清晰的輸入、輸出和快取 Token 統計，並對比每日、每月趨勢與快取命中率。', points: ['每日與每月用量趨勢', '輸入、輸出和快取 Token 明細', '按專案、模型和工作階段深入檢視'], imageAlt: '採用示意資料的 Codex Usage Desktop 儀表板' },
@@ -178,7 +178,7 @@ export const copy: Record<Lang, Copy> = {
       note: '架空のプロジェクトとパスを使ったサンプルデータです。コストは利用可能なモデル価格に基づく推定値です。',
     },
     locale: 'ja', name: '日本語', nav: { features: '機能', download: 'ダウンロード', docs: 'ガイド', github: 'GitHub', menu: 'メニューを開く', closeMenu: 'メニューを閉じる', skipContent: 'メインコンテンツへ移動', language: '言語' },
-    home: { eyebrow: 'Codex の利用状況を、もっと明確に', title: 'Codex のトークンを見える化。', lead: '使用量、上限、セッションの詳細を、プライバシーを重視したデスクトップアプリで確認。Codex のセッションログは端末内に残ります。', cta: '無料でダウンロード', secondary: 'ダッシュボードを見る', proof: ['ローカル優先', 'API キー不要', 'macOS・Windows 対応'], sectionTitle: '全体像から細部まで、ひと目で。', sectionLead: '残りの利用枠をすぐに確認。長いセッションもログを読み解かずに振り返れます。', visualNote: 'ページ内の図表にはサンプルデータを使用しています。', workflowEyebrow: '使い方', workflowTitle: '残りを確認し、理由を見つける。', workflowLead: '作業中はメニューバーで確認。詳しく調べたいときはアプリを開けます。', workflow: [{ title: '残りの枠を確認', body: 'ダッシュボードやメニューバーで残量とリセット時刻を見る。' }, { title: '使用量の元を探す', body: '推移、プロジェクト、モデルを比較して変化を見つける。' }, { title: '振り返り・書き出し', body: 'セッションの時系列を確認し、期間を選んで出力する。' }], privacyTitle: 'セッションデータはあなたのもの。', privacyBody: 'セッションログをローカルで読み取り、集計結果を端末内の SQLite キャッシュに保存します。ログはアップロードされません。利用枠の確認、任意のセッション credits 照会、更新の確認には通信が必要です。', privacyLink: 'プライバシーについて', closing: '推測する時間を減らして、制作に集中。' },
+    home: { headline: ['利用量も、', '残り枠も。'], title: 'Codex のトークンを見える化。', lead: 'Codex のトークン使用量、残りの利用枠、推定コストをひとつのデスクトップアプリで確認できます。', cta: '無料でダウンロード', secondary: '機能を見る', proof: ['ローカル優先', 'API キー不要', 'macOS・Windows 対応'], sectionTitle: '全体像から細部まで、ひと目で。', sectionLead: '残りの利用枠をすぐに確認。長いセッションもログを読み解かずに振り返れます。', visualNote: 'ページ内の図表にはサンプルデータを使用しています。', workflowEyebrow: '使い方', workflowTitle: '残りを確認し、理由を見つける。', workflowLead: '作業中はメニューバーで確認。詳しく調べたいときはアプリを開けます。', workflow: [{ title: '残りの枠を確認', body: 'ダッシュボードやメニューバーで残量とリセット時刻を見る。' }, { title: '使用量の元を探す', body: '推移、プロジェクト、モデルを比較して変化を見つける。' }, { title: '振り返り・書き出し', body: 'セッションの時系列を確認し、期間を選んで出力する。' }], privacyTitle: 'セッションデータはあなたのもの。', privacyBody: 'セッションログをローカルで読み取り、集計結果を端末内の SQLite キャッシュに保存します。ログはアップロードされません。利用枠の確認、任意のセッション credits 照会、更新の確認には通信が必要です。', privacyLink: 'プライバシーについて', closing: '推測する時間を減らして、制作に集中。' },
     download: { title: 'Codex Usage Desktop をダウンロード', lead: '無料のオープンソースアプリです。端末に合うインストーラーを選び、起動すると既存の Codex セッションを読み込みます。', windows: 'Windows 10/11 x64', windowsNote: '現在のユーザー向けにインストールします。Authenticode 署名はまだなく、SmartScreen が GitHub Release からのファイルか確認を求める場合があります。', mac: 'macOS', macNote: 'DMG を開き、アプリを Applications に移動してください。', chipHelp: 'Apple メニュー → この Mac についてで「チップ」（Apple Silicon）または「プロセッサ」（Intel）を確認できます。', arm: 'Apple Silicon', intel: 'Intel Mac', requirements: '始める前に', requireBody: '先に Codex CLI を使い、ローカルにセッションログを作成してください。利用枠の取得には Codex CLI へのログインが必要です。', firstLaunch: 'macOS で初めて起動するとき', firstLaunchBody: 'Gatekeeper にブロックされた場合は「システム設定 → プライバシーとセキュリティ」から許可してください。アプリが Gatekeeper を回避することはありません。', releases: 'リリースノートと全ファイル', auto: 'ダウンロードを選択' },
     features: {
       'usage-tracking': { name: '使用量の追跡', eyebrow: '使用量の追跡', title: 'トークンの使い道を把握。', description: 'ローカルの Codex セッションログから、入力・出力・キャッシュトークンを可視化。日次・月次の推移やキャッシュヒット率を確認できます。', points: ['日次・月次の使用量推移', '入力・出力・キャッシュの内訳', 'プロジェクト・モデル・セッション別の詳細'], imageAlt: 'サンプルデータを使った Codex Usage Desktop ダッシュボード' },

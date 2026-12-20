@@ -3,11 +3,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: '#f9f8f5',
-        ink: '#242a38',
-        brand: '#6553a6',
-        'brand-link': '#6952a6',
-        'brand-label': '#7764ac',
+        canvas: '#fafaff',
+        ink: '#171b35',
+        brand: '#5242db',
+        'brand-link': '#5142c9',
+        'brand-label': '#5948c5',
         'brand-dot': '#a78be0',
         'brand-light': '#bca8f2',
         'surface-border': '#e8e5e4',

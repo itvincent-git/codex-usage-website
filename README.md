@@ -28,11 +28,13 @@ playwright-cli open http://127.0.0.1:4322
 playwright-cli run-code --filename scripts/verify-ui.playwright.js
 ```
 
-The browser checks cover all six languages, language switching, responsive layouts, theme contrast, keyboard navigation, Mac downloads, reduced motion, and navigation with JavaScript disabled.
+The browser checks cover all six languages, language switching, responsive layouts, theme contrast, keyboard navigation, Windows and Mac downloads, scroll animations, reduced motion, and navigation with JavaScript disabled.
 
 The build writes static files to `dist/`. Documentation lives in `src/content/docs/{en,zh,zh-tw,ja,ko,de}`. Each guide needs the same slug in all six languages for language switching and alternate links. Each language has 20 pages, including the homepage, download page, five feature pages, documentation index, and twelve guides. The site verifier also checks that guide links stay in their own language.
 
-Website colors, type, breakpoints, and shared components such as `.button`, `.wrap`, and `.eyebrow` live in `tailwind.preset.mjs`. `tailwind.config.mjs` loads the preset, and `src/styles/global.css` activates that config with `@config`. Page specific layouts and sample product visuals remain in `src/styles/global.css` and `src/styles/visuals.css`.
+Shared colors and typography live in `tailwind.preset.mjs`. The marketing pages use the app's light palette. Documentation follows the system color scheme. Shared navigation and buttons live in `src/styles/global.css`, with demo interfaces in `src/styles/visuals.css`.
+
+The homepage uses `src/styles/home.css` and `src/lib/tour.ts`. Each section sets a background via `data-tone`. Illustrations marked with `data-motion` animate on entry and pause offscreen. Render the final state in HTML so the page works with JavaScript disabled and with reduced motion. Use fictional data for every example.
 
 ## UI/UX skill
 

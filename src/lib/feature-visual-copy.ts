@@ -1,4 +1,3 @@
-// Existing locales keep the original English product illustrations.
 export const featureVisualCopy = {
   en: {
     overview: 'OVERVIEW', range: 'Last 30 days', cost: 'Estimated cost', tokens: 'tokens', drivers: 'COST DRIVERS',
@@ -26,5 +25,32 @@ export const featureVisualCopy = {
     tasks: ['Dashboard prüfen', 'Projektdateien erkunden', 'Nächste Schritte planen'], sampleModel: 'Beispielmodell',
     shortFiveHour: '5 Stunden', shortWeekly: 'Woche', used: ['Ca. 4% verbraucht', 'Ca. 3% verbraucht', 'Ca. 1% verbraucht', 'Ca. <1% verbraucht'],
     remaining: 'verbleibend', resets: ['Rücksetzung in 2 Stunden', 'Rücksetzung in 2 Tagen'], projectUsage: 'PROJEKTNUTZUNG', pricing: 'Anhand verfügbarer Modellpreise',
+  },
+  zh: {
+    overview: '概览', range: '最近 30 天', cost: '预估成本', tokens: '个 Token', drivers: '主要成本来源',
+    projects: ['项目 A', '项目 B', '项目 C'], input: '输入', cached: '缓存', output: '输出',
+    breakdown: 'Token 总量', cacheHit: '缓存命中率', perMillion: '每百万成本', fiveHour: '5 小时额度', weekly: '每周额度', left: '可用',
+    sessions: '会话明细', sampleDay: '示例日期 · 3 段会话', dayTotal: '当日合计', total: 'Token 总量',
+    tasks: ['检查用量看板', '浏览项目文件', '规划下一步'], sampleModel: '示例模型',
+    shortFiveHour: '5 小时', shortWeekly: '每周', used: ['约用 4%', '约用 3%', '约用 1%', '用量 <1%'],
+    remaining: '剩余额度', resets: ['2 小时后重置', '2 天后重置'], projectUsage: '项目用量', pricing: '根据可用的模型价格估算',
+  },
+  'zh-tw': {
+    overview: '概覽', range: '最近 30 天', cost: '預估費用', tokens: '個 Token', drivers: '主要費用來源',
+    projects: ['專案 A', '專案 B', '專案 C'], input: '輸入', cached: '快取', output: '輸出',
+    breakdown: 'Token 總量', cacheHit: '快取命中率', perMillion: '每百萬費用', fiveHour: '5 小時額度', weekly: '每週額度', left: '可用',
+    sessions: '工作階段明細', sampleDay: '範例日期 · 3 個工作階段', dayTotal: '當日合計', total: 'Token 總量',
+    tasks: ['檢查儀表板', '瀏覽專案檔案', '規劃下一步'], sampleModel: '範例模型',
+    shortFiveHour: '5 小時', shortWeekly: '每週', used: ['約用 4%', '約用 3%', '約用 1%', '用量 <1%'],
+    remaining: '剩餘額度', resets: ['2 小時後重設', '2 天後重設'], projectUsage: '專案用量', pricing: '依可用的模型價格估算',
+  },
+  ja: {
+    overview: '概要', range: '過去30日間', cost: '推定コスト', tokens: 'トークン', drivers: '主なコスト要因',
+    projects: ['プロジェクト A', 'プロジェクト B', 'プロジェクト C'], input: '入力', cached: 'キャッシュ', output: '出力',
+    breakdown: '総トークン数', cacheHit: 'ヒット率', perMillion: '100万あたり', fiveHour: '5 時間枠', weekly: '週間枠', left: '利用可能',
+    sessions: 'セッション詳細', sampleDay: 'サンプル日 · 3 セッション', dayTotal: '日計', total: '総トークン数',
+    tasks: ['ダッシュボードを確認', 'ファイルを調査', '次の作業を計画'], sampleModel: 'サンプルモデル',
+    shortFiveHour: '5 時間', shortWeekly: '週間', used: ['約4%使用', '約3%使用', '約1%使用', '1%未満使用'],
+    remaining: '残り', resets: ['2 時間後にリセット', '2 日後にリセット'], projectUsage: 'プロジェクト使用量', pricing: '利用可能なモデル価格から推定',
   },
 };

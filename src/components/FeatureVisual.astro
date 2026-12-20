@@ -1,12 +1,12 @@
 ---
 import type { FeatureSlug, Lang } from '../lib/site';
 import { featureVisualCopy } from '../lib/feature-visual-copy';
-interface Props { slug: FeatureSlug; lang: Lang; compact?: boolean; label: string }
-const { slug, lang, compact = false, label } = Astro.props;
-const t = featureVisualCopy[lang === 'ko' || lang === 'de' ? lang : 'en'];
+interface Props { slug: FeatureSlug; lang: Lang; label: string }
+const { slug, lang, label } = Astro.props;
+const t = featureVisualCopy[lang];
 const bars = [34, 59, 47, 74, 51, 88, 66, 78, 54, 92, 69, 83];
 ---
-<div class:list={['product-visual', `product-visual--${slug}`, { 'product-visual--compact': compact && slug !== 'account-management' }]} aria-label={label} role="img">
+<div class:list={['product-visual', `product-visual--${slug}`]} aria-label={label} role="img">
   {slug === 'usage-tracking' && <div class="demo-dashboard">
     <div class="demo-topline"><span class="demo-overline">{t.overview}</span><span class="demo-range">{t.range}⌄</span></div>
     <div class="demo-dashboard-grid">

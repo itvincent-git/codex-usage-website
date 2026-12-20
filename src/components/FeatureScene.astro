@@ -1,0 +1,58 @@
+---
+import { Check, Folder, FileText, LockKeyhole, MessagesSquare } from 'lucide-react';
+import { copy, type Lang, type FeatureSlug } from '../lib/site';
+import FeatureVisual from './FeatureVisual.astro';
+import { featureVisualCopy } from '../lib/feature-visual-copy';
+
+interface Props { lang: Lang; slug: FeatureSlug | 'privacy' }
+const { lang, slug } = Astro.props;
+const { projectUsage: project, sessionDetail: session, features, home } = copy[lang];
+const sample = featureVisualCopy[lang];
+const costs = [12.4, 8.6, 3.8];
+const trend = [28,40,32,51,43,60,64,35,28,52,65,48,68,76,94,69,49,54,42,55,69];
+---
+<div class="scene" data-motion role="img" aria-label={slug === 'privacy' ? home.privacyTitle : features[slug].name + ' · ' + home.visualNote}>
+  {slug === 'usage-tracking' && <div class="trend sheet">
+    <div>{project.total}<strong><span data-value="42.6">42.6</span>M</strong></div>
+    <div class="trend-plot">
+      {trend.map((height, i) => <i style={`height:${height}%;--index:${i}`}></i>)}
+      <svg viewBox="0 0 420 100" preserveAspectRatio="none">
+        <path d="M0 74 Q35 70 60 57 T120 47 T175 61 T230 40 T285 9 T339 47 T420 24" pathLength="1" fill="none" stroke="#5035bd" stroke-width="1.6"/>
+      </svg>
+      <span>3.8M</span>
+    </div>
+    <div class="stage-dates">{project.dates.map(date => <span>{date}</span>)}</div>
+    <div class="stage-key">{[session.input, session.cached, session.output].map(label => <span>{label}</span>)}</div>
+  </div>}
+  {slug === 'quota-monitoring' && <div class="gauges">
+    {[74,48].map((value, i) => <div class="gauge">
+      <div class="dial">
+        <svg viewBox="0 0 200 200" fill="none" stroke-width="15">
+          <circle cx="100" cy="100" r="90" stroke="currentColor" opacity=".13"/>
+          <circle class="arc" cx="100" cy="100" r="90" stroke="currentColor" stroke-linecap="round" pathLength="100" stroke-dasharray={`${value} 100`} transform="rotate(-90 100 100)"/>
+        </svg>
+        <div><strong><span data-value={value}>{value}</span>%</strong>{sample.remaining}</div>
+      </div>
+      <b>{i ? session.weekly : session.fiveHour}</b>
+      <small>{sample.resets[i]}</small>
+    </div>)}
+  </div>}
+  {slug === 'cost-analysis' && <div class="costs">
+    {costs.map((cost, i) => <div class="cost-row sheet" style={`--index:${i}`}>
+      <Folder /><b>{['sample-app','design-system','docs-site'][i]}</b><strong>${cost.toFixed(2)}</strong>
+      <div><i style={`width:${cost / costs[0] * 100}%`}></i></div>
+    </div>)}
+  </div>}
+  {slug === 'session-analysis' && <div class="timeline sheet">
+    <div class="timeline-head"><MessagesSquare />{session.sampleTitle}<Check /></div>
+    <div class="timeline-track">
+      {session.events.map((event, i) => <div style={`--index:${i}`}><span>{event}</span><b>{['312.4K','784.6K','1.09M'][i]}</b></div>)}
+    </div>
+  </div>}
+  {slug === 'account-management' && <div class="accounts sheet">
+    <FeatureVisual lang={lang} slug={slug} label={features[slug].imageAlt} />
+  </div>}
+  {slug === 'privacy' && <div class="device">
+    <div class="screen"><FileText /><LockKeyhole /></div><div class="base"></div>
+  </div>}
+</div>
