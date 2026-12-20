@@ -1,9 +1,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "codex-usage-website",
+  "main": "./worker/video.mjs",
   "compatibility_date": "2026-09-24",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/videos/codex-usage-30s-en.mp4"],
     "not_found_handling": "404-page"
   },
   "routes": [

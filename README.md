@@ -66,6 +66,14 @@ pnpm run deploy --dry-run
 
 For non-interactive deployment, provide `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` through your environment instead of running `wrangler login`. Keep credentials out of Git.
 
-The `main` branch workflow checks and deploys the static `dist/` directory with Wrangler. Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as GitHub Actions secrets. The Cloudflare account must own `itvincent.net`. `wrangler.jsonc` defines the custom domain and has no Worker script or Astro server adapter.
+The `main` branch workflow checks and deploys the site with Wrangler. Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as GitHub Actions secrets. The Cloudflare account must own `itvincent.net`. `wrangler.jsonc` defines the custom domain. Astro renders all pages as static files.
+
+The homepage plays the intro MP4 inline on demand. Only that asset runs through `worker/video.mjs` before static serving, to support [byte range requests for video playback](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#range-requests). These requests count toward Workers usage. The build generates `worker/intro-size.mjs` from the packaged file. Keep the route in sync if you rename the MP4. To test playback and seeking against the local Cloudflare runtime, run the following commands in separate terminals after `pnpm build`.
+
+```sh
+pnpm exec wrangler dev --local --port 8787
+# In another terminal
+node scripts/verify-video.mjs http://127.0.0.1:8787
+```
 
 Download links target fixed filenames under the desktop project's latest GitHub release. Keep those filenames in sync if its release process changes. The public settings and pricing screenshots show interface settings and public model prices. The account screenshot uses fictional account information. Usage and session visuals use sample data. The social card is a source-controlled SVG with sample data, rendered to `public/og.png` for social previews.

@@ -43,12 +43,15 @@ for (const lang of languages) {
 }
 
 for (const [path, html] of htmlByPath) {
-  for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+  for (const match of html.matchAll(/\b(?:href|src|poster)="([^"]+)"/g)) {
     const href = match[1].replaceAll('&amp;', '&');
-    if (!href.startsWith('/') || href.startsWith('//')) continue;
-    const target = href.split(/[?#]/)[0];
+    if ((!href.startsWith('/') && !href.startsWith('#')) || href.startsWith('//')) continue;
+    const { pathname: target, hash } = new URL(href, base + path);
     if (target.endsWith('/')) {
       if (!htmlByPath.has(target) && target !== '/404/') errors.push(`broken page link ${path} → ${target}`);
+      if (hash && !htmlByPath.get(target)?.includes(` id="${decodeURIComponent(hash.slice(1))}"`)) {
+        errors.push(`missing anchor ${path} → ${href}`);
+      }
     } else {
       try { await stat(new URL(target.slice(1), root)); }
       catch { errors.push(`missing asset ${path} → ${target}`); }
@@ -62,11 +65,16 @@ if (!sitemapIndex.includes('sitemap-0.xml')) errors.push('sitemap index');
 for (const path of htmlByPath.keys()) if (!sitemap.includes(`${base}${path}`)) errors.push(`sitemap: ${path}`);
 const robots = await read('robots.txt');
 if (!robots.includes(`${base}/sitemap-index.xml`)) errors.push('robots sitemap');
-const downloadPage = htmlByPath.get('/download/');
-for (const asset of downloadAssets) if (!downloadPage.includes(`/releases/latest/download/${asset}`)) errors.push(`download: ${asset}`);
-for (const lang of languages) if (!htmlByPath.get(pathFor(lang)).includes(`href="${pathFor(lang, 'download')}" data-primary-download`)) errors.push(`no-JS download: ${lang}`);
 for (const lang of languages) {
+  const downloadPage = htmlByPath.get(pathFor(lang, 'download'));
+  for (const asset of downloadAssets) {
+    if (!downloadPage.includes(`href="https://github.com/itvincent-git/codex-usage-desktop/releases/latest/download/${asset}"`)) errors.push(`download: ${lang} ${asset}`);
+  }
   const home = htmlByPath.get(pathFor(lang));
+  if (!home.includes(`href="${pathFor(lang, 'download')}" data-primary-download`)) errors.push(`no-JS download: ${lang}`);
+  const video = home.match(/<video\b[^>]*>/)?.[0] ?? '';
+  if (!video.includes('src="/videos/codex-usage-30s-en.mp4"') || !video.includes('poster="/videos/') || !video.includes('preload="none"') ||
+      !video.includes(' controls') || !video.includes(' playsinline')) errors.push(`inline intro: ${lang}`);
   if (!home.includes('workflow-step') || !home.includes('visual-note')) errors.push(`product journey or sample-data note: ${lang}`);
 }
 for (const privateAsset of ['images/dashboard.jpg', 'images/menubar.jpg', 'images/project-usage-detail.jpg', 'images/session-detail.jpg']) {

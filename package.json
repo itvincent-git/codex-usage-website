@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "build": "astro build",
+    "build": "astro build && node scripts/build-video-size.mjs",
     "deploy": "node scripts/deploy.mjs",
     "preview": "astro preview",
     "verify": "node scripts/verify-site.mjs"

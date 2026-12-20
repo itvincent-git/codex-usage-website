@@ -86,7 +86,7 @@ export const homeFeatures: Record<Lang, HomeFeatures> = {
     },
     quota: { estimate: 'Verbrauch (ca.)', overview: 'Übersicht', model: 'Modell', project: 'Projekt', session: 'Sitzung' },
     switchTitle: 'Kontingente vergleichen und mit einem Klick wechseln.',
-    setup: 'Screen Edge aktivieren', instructions: 'Öffne unter macOS oder Windows die Einstellungen für Screen Edge. Aktiviere die Anzeige und wähle Bildschirmrand und Monitor.',
+    setup: 'Screen Edge aktivieren', instructions: 'Öffne unter macOS oder Windows Einstellungen → Bildschirmrand. Aktiviere „Am Bildschirmrand anzeigen“ und wähle Bildschirmrand und Monitor.',
     today: 'Heute', used: '5 Std. geschätzt',
   },
   ja: {
@@ -103,7 +103,7 @@ export const homeFeatures: Record<Lang, HomeFeatures> = {
     },
     quota: { estimate: '推定消費量', overview: '概要', model: 'モデル', project: 'プロジェクト', session: 'セッション' },
     switchTitle: '残り枠を比べて、ワンクリックで切り替え。',
-    setup: 'Screen Edge を有効にする', instructions: 'macOS または Windows のアプリ設定で Screen Edge を有効にし、表示する画面端とディスプレイを選びます。',
+    setup: 'Screen Edge を有効にする', instructions: 'macOS または Windows で「設定 → 画面端のフロート表示」を開き、「画面端に表示」をオンにして、ディスプレイと表示位置を選びます。',
     today: '今日の使用量', used: '5 時間の推定消費',
   },
   ko: {
@@ -120,7 +120,7 @@ export const homeFeatures: Record<Lang, HomeFeatures> = {
     },
     quota: { estimate: '예상 소모량', overview: '개요', model: '모델', project: '프로젝트', session: '세션' },
     switchTitle: '남은 한도를 비교하고 클릭 한 번으로 계정을 전환하세요.',
-    setup: 'Screen Edge 켜기', instructions: 'macOS 또는 Windows 앱 설정에서 Screen Edge를 켜고 화면 가장자리와 디스플레이를 선택하세요.',
+    setup: 'Screen Edge 켜기', instructions: 'macOS 또는 Windows에서 설정 → 화면 가장자리로 이동해 ‘화면 가장자리에 표시’를 켜고 모니터와 표시 위치를 선택하세요.',
     today: '오늘 사용량', used: '5시간 예상 소모',
   },
 };

@@ -79,6 +79,8 @@ async (page) => {
     await search.fill(title);
     assert(await page.locator('.doc-card').first().isVisible(), 'Guide title search: ' + prefix);
     assert(await page.locator('.doc-card:visible').count() < 12, 'Guide filtering: ' + prefix);
+    await search.fill('Screen Edge');
+    assert(await page.locator(`.doc-card[href="${prefix}/docs/quota/"]`).isVisible(), 'Screen Edge guide: ' + prefix);
     await search.fill('no-such-guide-0123');
     assert(await page.locator('.guide-empty').isVisible(), 'Guide empty state: ' + prefix);
     await search.clear();
@@ -218,6 +220,18 @@ async (page) => {
   await windowsPage.goto(origin, { waitUntil: 'domcontentloaded' });
   await windowsPage.locator('.hero [data-primary-download][href$="windows-x64-setup.exe"]').waitFor();
   await windows.close();
+  for (const [device, userAgent] of [
+    ['iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'],
+    ['iPad', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15'],
+  ]) {
+    const mobile = await browser.newContext({ userAgent, hasTouch: true });
+    await mobile.addInitScript(() => Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 }));
+    const mobilePage = await mobile.newPage();
+    await mobilePage.goto(`${origin}/zh/`, { waitUntil: 'domcontentloaded' });
+    await mobilePage.locator('.hero [data-primary-download]').click();
+    assert(mobilePage.url() === `${origin}/zh/download/`, `${device} should see all installers`);
+    await mobile.close();
+  }
   const mac = await browser.newContext({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0 Safari/537.36', viewport: { width: 1440, height: 1000 } });
   const macPage = await mac.newPage();
   for (const section of ['', 'session-analysis/']) {
@@ -324,5 +338,5 @@ async (page) => {
     }
   }
 
-  return { passed: `${locales.length * 6 * sections.length} layouts; six-language switching, contrast, skip links and mobile dialogs; desktop disclosure; scroll animations and reduced motion; Windows and Mac downloads; no-JS navigation`, ratios };
+  return { passed: `${locales.length * 6 * sections.length} layouts; six-language switching, guide search, contrast, skip links and mobile dialogs; desktop disclosure; scroll animations and reduced motion; inline playback; Windows, Mac, iPhone and iPad download flows; no-JS navigation`, ratios };
 }
