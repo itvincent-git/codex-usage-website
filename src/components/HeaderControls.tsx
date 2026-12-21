@@ -4,7 +4,8 @@ import { ChevronDown, Globe, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 type Link = { label: string; href: string };
-type Props = { languageLabel: string; menuLabel: string; closeMenuLabel: string; currentLanguage: string; languages: Link[]; links: Link[]; download: Link };
+type LanguageLink = Link & { code: string };
+type Props = { languageLabel: string; menuLabel: string; closeMenuLabel: string; currentLanguage: string; languages: LanguageLink[]; links: Link[]; download: Link };
 
 export default function HeaderControls({ languageLabel, menuLabel, closeMenuLabel, currentLanguage, languages, links, download }: Props) {
   const [open, setOpen] = useState(false);
@@ -14,7 +15,7 @@ export default function HeaderControls({ languageLabel, menuLabel, closeMenuLabe
   if (!enhanced) return <div className="header-controls header-fallback flex items-center gap-4 max-[700px]:gap-[3px]">
     <details className="fallback-language" name="header-menu">
       <summary className="language-trigger" aria-label={languageName}><Globe size={22} aria-hidden="true" /><span>{currentLanguage}</span><ChevronDown size={14} aria-hidden="true" /></summary>
-      <nav className="fallback-links" aria-label={languageLabel}>{languages.map((item) => <a key={item.href} href={item.href} aria-current={item.label === currentLanguage ? 'page' : undefined}>{item.label}</a>)}</nav>
+      <nav className="fallback-links" aria-label={languageLabel}>{languages.map((item) => <a key={item.href} href={item.href} data-site-language={item.code} aria-current={item.label === currentLanguage ? 'page' : undefined}>{item.label}</a>)}</nav>
     </details>
     <details className="fallback-mobile" name="header-menu">
       <summary className="mobile-trigger" aria-label={menuLabel}><Menu size={22} aria-hidden="true" /></summary>
@@ -28,7 +29,7 @@ export default function HeaderControls({ languageLabel, menuLabel, closeMenuLabe
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content className="language-menu z-50 min-w-[150px] rounded-[14px] border border-[#e9e5ec] bg-white p-[7px] shadow-[0_18px_40px_#2423381a] dark:border-[#39404e] dark:bg-[#242a35]" sideOffset={10} align="end">
-          {languages.map((item) => <DropdownMenu.Item className="language-item block rounded-lg p-[10px_12px] text-sm outline-none hover:bg-[#f3edfc] focus:bg-[#f3edfc] dark:hover:bg-[#373049] dark:focus:bg-[#373049]" key={item.href} asChild><a href={item.href} aria-current={item.label === currentLanguage ? 'page' : undefined}>{item.label}</a></DropdownMenu.Item>)}
+          {languages.map((item) => <DropdownMenu.Item className="language-item block rounded-lg p-[10px_12px] text-sm outline-none hover:bg-[#f3edfc] focus:bg-[#f3edfc] dark:hover:bg-[#373049] dark:focus:bg-[#373049]" key={item.href} asChild><a href={item.href} data-site-language={item.code} aria-current={item.label === currentLanguage ? 'page' : undefined}>{item.label}</a></DropdownMenu.Item>)}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

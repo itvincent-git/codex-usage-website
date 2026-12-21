@@ -7,6 +7,8 @@ async (page) => {
   assert(await page.evaluate(() => !document.querySelector('script[src*="/@vite/client"]')), 'Run against the production preview, not the development server');
   // Keep local regression runs out of analytics.
   await page.route('https://www.googletagmanager.com/**', route => route.fulfill({ body: '' }));
+  await page.addInitScript(() => Object.defineProperty(navigator, 'languages', { value: ['en'] }));
+  await page.evaluate(() => localStorage.removeItem('codex-usage-language'));
   const locales = [
     ['', 'Close menu', 'Skip to main content'],
     ['/zh', '关闭菜单', '跳到主要内容'],
@@ -31,6 +33,44 @@ async (page) => {
   }, surfaceSelector);
   const ratios = [];
   const priority = ['quota-consumption', 'usage-tracking', 'quota-monitoring', 'screen-edge', 'session-analysis', 'account-management'];
+
+  const browser = page.context().browser();
+  const languageContext = await browser.newContext({ locale: 'zh-HK' });
+  try {
+    await languageContext.route('https://www.googletagmanager.com/**', route => route.fulfill({ body: '' }));
+    const languagePage = await languageContext.newPage();
+    await languagePage.addInitScript(() => {
+      const preferences = new URLSearchParams(location.search).get('test-languages');
+      if (preferences) Object.defineProperty(navigator, 'languages', { value: preferences.split(',') });
+    });
+    for (const [preferences, prefix] of [
+      ['zh-CN', '/zh'], ['zh-HK', '/zh-tw'], ['zh-Hans-TW', '/zh'],
+      ['zh-Hant-CN', '/zh-tw'], ['ja-JP', '/ja'], ['ko-KR', '/ko'],
+      ['fr-FR,de-CH', '/de'], ['en-GB,ja-JP', ''], ['fr-FR', ''],
+    ]) {
+      const suffix = `?test-languages=${preferences}#features`;
+      await languagePage.goto(`${origin}/${suffix}`, { waitUntil: 'domcontentloaded' });
+      await languagePage.waitForURL(`${origin}${prefix}/${suffix}`);
+      await languagePage.locator('.header-controls:not(.header-fallback)').waitFor();
+      assert(languagePage.url() === `${origin}${prefix}/${suffix}`, `Automatic homepage language: ${preferences}`);
+    }
+    await languagePage.goto(origin + '/ko/docs/quota/');
+    assert(languagePage.url() === origin + '/ko/docs/quota/', 'An explicit guide URL retains its language');
+    await languagePage.goto(origin + '/');
+    await languagePage.waitForURL(origin + '/zh-tw/');
+    await languagePage.locator('.header-controls:not(.header-fallback) .language-trigger').click();
+    await languagePage.locator('.language-menu a[href="/"]').press('Enter');
+    await languagePage.waitForURL(origin + '/');
+    await languagePage.goto(origin + '/');
+    await languagePage.locator('.header-controls:not(.header-fallback)').waitFor();
+    assert(languagePage.url() === origin + '/', 'Manual English choice overrides browser preference');
+    await languagePage.locator('.language-trigger').click();
+    await languagePage.locator('.language-menu a[href="/de/"]').click();
+    await languagePage.goto(origin + '/');
+    await languagePage.waitForURL(origin + '/de/');
+  } finally {
+    await languageContext.close();
+  }
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await go('/zh');
@@ -106,6 +146,7 @@ async (page) => {
     const target = prefix === '/ko' ? '/de' : '/ko';
     await page.locator(`.language-menu a[href="${target}/docs/quota/"]`).click();
     assert(page.url().slice(origin.length) === `${target}/docs/quota/`, 'Language switch did not preserve guide');
+    await page.evaluate(() => localStorage.removeItem('codex-usage-language'));
     await go(prefix, 'docs/getting-started/');
     await page.keyboard.press('Tab');
     assert(await page.locator('.skip-link').evaluate((el) => el === document.activeElement), 'Skip link was not first');
@@ -214,7 +255,6 @@ async (page) => {
     await player.evaluate(v => v.pause());
   }
 
-  const browser = page.context().browser();
   const windows = await browser.newContext({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', viewport: { width: 390, height: 844 } });
   const windowsPage = await windows.newPage();
   await windowsPage.goto(origin, { waitUntil: 'domcontentloaded' });
@@ -232,7 +272,7 @@ async (page) => {
     assert(mobilePage.url() === `${origin}/zh/download/`, `${device} should see all installers`);
     await mobile.close();
   }
-  const mac = await browser.newContext({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0 Safari/537.36', viewport: { width: 1440, height: 1000 } });
+  const mac = await browser.newContext({ locale: 'en-US', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0 Safari/537.36', viewport: { width: 1440, height: 1000 } });
   const macPage = await mac.newPage();
   for (const section of ['', 'session-analysis/']) {
     await macPage.goto(`${origin}/zh/${section}`, { waitUntil: 'domcontentloaded' });
@@ -338,5 +378,5 @@ async (page) => {
     }
   }
 
-  return { passed: `${locales.length * 6 * sections.length} layouts; six-language switching, guide search, contrast, skip links and mobile dialogs; desktop disclosure; scroll animations and reduced motion; inline playback; Windows, Mac, iPhone and iPad download flows; no-JS navigation`, ratios };
+  return { passed: `${locales.length * 6 * sections.length} layouts; automatic homepage language and saved choices; six-language switching, guide search, contrast, skip links and mobile dialogs; desktop disclosure; scroll animations and reduced motion; inline playback; Windows, Mac, iPhone and iPad download flows; no-JS navigation`, ratios };
 }

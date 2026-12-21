@@ -10,6 +10,10 @@ const { lang, section = '', title, description, image = '/og.png', schema, noind
 const t = copy[lang];
 const reading = section.startsWith('docs');
 const canonical = `${site}${pathFor(lang, section)}`;
+const languageLinks = equivalents(section).map(({ lang: code }) => ({ code, label: copy[code].name, href: pathFor(code, section) }));
+const homeLanguagePaths = lang === 'en' && section === '' && !noindex
+  ? Object.fromEntries(languageLinks.map(({ code, href }) => [code, href]))
+  : null;
 const featureLinks = Astro.props.featureLinks ?? detailLinks(lang);
 const navLinks = [
   { label: t.nav.features, href: `${pathFor(lang)}#features` },
@@ -23,6 +27,47 @@ const jsonLd = schema ?? { '@context': 'https://schema.org', '@type': 'WebPage',
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script define:vars={{ homeLanguagePaths }}>
+      const storageKey = 'codex-usage-language';
+      document.addEventListener('click', (event) => {
+        const link = event.target instanceof Element && event.target.closest('a[data-site-language]');
+        if (!link) return;
+        try {
+          localStorage.setItem(storageKey, link.dataset.siteLanguage);
+        } catch {
+          // The language link still works when storage is unavailable.
+        }
+      }, { capture: true });
+
+      (() => {
+        if (!homeLanguagePaths || location.pathname !== '/') return;
+        let savedLanguage;
+        try {
+          savedLanguage = localStorage.getItem(storageKey);
+        } catch {
+          // English remains reachable when the language menu cannot save a choice.
+          return;
+        }
+        const preferredLanguages = Object.hasOwn(homeLanguagePaths, savedLanguage)
+          ? [savedLanguage]
+          : navigator.languages?.length ? navigator.languages : [navigator.language];
+        for (const preference of preferredLanguages) {
+          let code = preference;
+          if (!Object.hasOwn(homeLanguagePaths, code)) {
+            try {
+              const locale = new Intl.Locale(preference).maximize();
+              code = locale.language === 'zh' && locale.script === 'Hant' ? 'zh-tw' : locale.language;
+            } catch {
+              continue;
+            }
+          }
+          if (!Object.hasOwn(homeLanguagePaths, code)) continue;
+          const path = homeLanguagePaths[code];
+          if (path !== '/') location.replace(path + location.search + location.hash);
+          break;
+        }
+      })();
+    </script>
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-M7DT21GQV5"></script>
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
@@ -72,7 +117,7 @@ const jsonLd = schema ?? { '@context': 'https://schema.org', '@type': 'WebPage',
           </nav>
           <div class="header-actions flex items-center gap-4 max-[700px]:gap-[3px]">
             <a class="header-download button button-primary max-[700px]:hidden" href={pathFor(lang, 'download')}>{t.nav.download}</a>
-            <HeaderControls client:load languageLabel={t.nav.language} menuLabel={t.nav.menu} closeMenuLabel={t.nav.closeMenu} currentLanguage={t.name} languages={equivalents(section).map(({ lang: code }) => ({ label: copy[code].name, href: pathFor(code, section) }))} links={navLinks} download={{ label: t.nav.download, href: pathFor(lang, 'download') }} />
+            <HeaderControls client:load languageLabel={t.nav.language} menuLabel={t.nav.menu} closeMenuLabel={t.nav.closeMenu} currentLanguage={t.name} languages={languageLinks} links={navLinks} download={{ label: t.nav.download, href: pathFor(lang, 'download') }} />
           </div>
         </div>
       </header>
